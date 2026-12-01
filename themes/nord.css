@@ -19,4 +19,18 @@ html[data-lss-theme='nord'] {
   --lsst-info: #6f9fb0;
   --lsst-on-status: #2e3440;
   --lsst-map-filter: brightness(0.8) saturate(0.8);
+
+  /* Nord: calm, very rounded, frosty */
+  --lsst-bg-image: linear-gradient(160deg, #2e3440 0%, #333a47 100%);
+  --lsst-accent-bg: rgba(59, 66, 82, 0.9);
+  --lsst-header-bg: linear-gradient(180deg, #4c566a, #434c5e);
+  --lsst-backdrop: blur(8px) saturate(1.2);
+  --lsst-radius: 14px;
+  --lsst-radius-sm: 8px;
+  --lsst-heading-weight: 500;
+  --lsst-heading-spacing: 0.02em;
+  --lsst-shadow: 0 6px 20px rgba(20, 24, 32, 0.35);
+  --lsst-shadow-sm: 0 2px 6px rgba(20, 24, 32, 0.25);
+  --lsst-focus: 0 0 0 2px #88c0d0;
+  --lsst-scrollbar: #5e81ac;
 }

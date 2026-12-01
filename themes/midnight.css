@@ -19,4 +19,14 @@ html[data-lss-theme='midnight'] {
   --lsst-info: #3a8597;
   --lsst-on-status: #f2f4f7;
   --lsst-map-filter: brightness(0.75) contrast(0.95) saturate(0.85);
+
+  /* Midnight: modern, soft depth, slightly glassy navbar */
+  --lsst-bg-image: radial-gradient(ellipse at top, #1c2230 0%, #15181e 60%);
+  --lsst-accent-bg: linear-gradient(180deg, rgba(43, 49, 60, 0.92), rgba(29, 33, 41, 0.92));
+  --lsst-header-bg: linear-gradient(180deg, #2f3642, #272d37);
+  --lsst-backdrop: blur(6px);
+  --lsst-radius: 10px;
+  --lsst-radius-sm: 6px;
+  --lsst-heading-line: 2px solid #3d6fa8;
+  --lsst-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }

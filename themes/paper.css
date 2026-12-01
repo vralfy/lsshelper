@@ -19,4 +19,23 @@ html[data-lss-theme='paper'] {
   --lsst-info: #4f8a9a;
   --lsst-on-status: #ffffff;
   --lsst-map-filter: saturate(0.85);
+
+  /* Soft Light: airy paper, serif headings, gentle light shadows */
+  --lsst-bg-image: linear-gradient(180deg, #f1ede6 0%, #e6e0d5 100%);
+  --lsst-accent-bg: linear-gradient(180deg, #52647a, #45566a);
+  --lsst-header-bg: linear-gradient(180deg, #e8e2d7, #ddd6ca);
+  --lsst-heading-font: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --lsst-heading-weight: 600;
+  --lsst-heading-spacing: 0.01em;
+  --lsst-radius: 14px;
+  --lsst-radius-sm: 8px;
+  --lsst-list-gap: 3px;
+  --lsst-shadow: 0 6px 20px rgba(80, 65, 40, 0.14), 0 1px 3px rgba(80, 65, 40, 0.1);
+  --lsst-shadow-sm: 0 1px 4px rgba(80, 65, 40, 0.12);
+  --lsst-shadow-btn: 0 1px 2px rgba(80, 65, 40, 0.15);
+  --lsst-glow-danger: 0 0 0 1px rgba(180, 90, 79, 0.35);
+  --lsst-focus: 0 0 0 3px rgba(63, 110, 150, 0.35);
+  --lsst-scrollbar: #c4baa9;
+  --lsst-selection: rgba(63, 110, 150, 0.2);
+  --lsst-fms-filter: saturate(0.85);
 }

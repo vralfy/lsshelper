@@ -24,13 +24,24 @@ document.lss_helper.layoutBoxes = [
 document.lss_helper.initLayoutSettings = () => {
  document.lss_helper.getSetting('ui_layout', 'true');
  document.lss_helper.getSetting('layout_columns', '0');
- document.lss_helper.getSetting('layout_height', '100');
+ document.lss_helper.getSetting('layout_height', '50');
  document.lss_helper.getSetting('layout_helper', '"bottom"');
  document.lss_helper.layoutBoxes.forEach((box, idx) => {
   document.lss_helper.getSetting('layout_' + box.key + '_order', String(idx + 1));
   document.lss_helper.getSetting('layout_' + box.key + '_span', '"auto"');
-  document.lss_helper.getSetting('layout_' + box.key + '_rows', '"1"');
+  document.lss_helper.getSetting('layout_' + box.key + '_rows', box.key === 'helper' ? '"auto"' : '"1"');
  });
+
+ // one-time migration of the first version's defaults (100% height; the helper height was ignored anyway)
+ if (!document.lss_helper.getSetting('layout_settings_v2')) {
+  if (document.lss_helper.getSetting('layout_height') === 100) {
+   document.lss_helper.setSetting('layout_height', '50');
+  }
+  if (document.lss_helper.getSetting('layout_helper_rows') === '1') {
+   document.lss_helper.setSetting('layout_helper_rows', '"auto"');
+  }
+  document.lss_helper.setSetting('layout_settings_v2', 'true');
+ }
 };
 
 document.lss_helper.getLayoutMaxCols = () => {
@@ -57,14 +68,19 @@ document.lss_helper.calculateLayout = () => {
  const items = document.lss_helper.layoutBoxes
   .map((box) => ({ ...box, el: document.getElementById(box.id) }))
   .filter((box) => box.el && getComputedStyle(box.el).display !== 'none')
-  .map((box) => ({
-   ...box,
-   order: parseInt(get('layout_' + box.key + '_order', '0')) || 0,
-   span: String(get('layout_' + box.key + '_span', '"auto"')),
-   rows: Math.min(3, Math.max(1, parseInt(get('layout_' + box.key + '_rows', '"1"')) || 1)),
-   // helper as own row: not part of the column calculation
-   fullRow: box.key === 'helper' && helperMode !== 'box',
-  }));
+  .map((box) => {
+   const rows = String(get('layout_' + box.key + '_rows', '"1"'));
+   return {
+    ...box,
+    order: parseInt(get('layout_' + box.key + '_order', '0')) || 0,
+    span: String(get('layout_' + box.key + '_span', '"auto"')),
+    // helper only: height of its content instead of a fixed height with inner scrolling
+    autoHeight: box.key === 'helper' && rows === 'auto',
+    rows: Math.min(3, Math.max(1, parseInt(rows) || 1)),
+    // helper in its own row (top/bottom): not part of the column calculation
+    fullRow: box.key === 'helper' && helperMode !== 'box',
+   };
+  });
 
  const gridItems = items.filter((i) => !i.fullRow);
  const fixedSpan = (i) => (i.span === 'full' ? maxCols : parseInt(i.span) || 0);
@@ -90,8 +106,8 @@ document.lss_helper.calculateLayout = () => {
 
  items.forEach((i) => {
   if (i.fullRow) {
-   i.colSpan = cols;
-   i.rows = 1;
+   // own row above/below the boxes: 'auto' / 'full' = whole width, otherwise the configured width
+   i.colSpan = i.span === 'full' || !fixedSpan(i) ? cols : Math.min(fixedSpan(i), cols);
    i.order = helperMode === 'top' ? -1000 : 999;
   } else {
    i.colSpan = i.span === 'full' ? cols : Math.min(i.colSpan, cols);
@@ -118,7 +134,7 @@ document.lss_helper.updateLayout = () => {
  const layout = enabled ? document.lss_helper.calculateLayout() : null;
 
  body.classList.toggle('lss_layout', !!layout);
- const factor = Math.min(300, Math.max(20, parseInt(document.lss_helper.getSetting('layout_height', '100')) || 100)) / 100;
+ const factor = Math.min(300, Math.max(20, parseInt(document.lss_helper.getSetting('layout_height', '50')) || 50)) / 100;
  if (layout) {
   row.style.setProperty('--lss-layout-cols', layout.cols);
   row.style.setProperty('--lss-height-factor', factor);
@@ -141,9 +157,10 @@ document.lss_helper.updateLayout = () => {
    return;
   }
   el.setAttribute('data-lss-layout-item', box.key);
-  el.toggleAttribute('data-lss-layout-box', box.key === 'helper' && !item.fullRow);
+  // fixed height + inner scrolling for the helper, unless its height is 'auto'
+  el.toggleAttribute('data-lss-layout-box', box.key === 'helper' && !item.autoHeight);
   el.style.setProperty('--lss-span', item.colSpan);
-  el.style.setProperty('--lss-rows', item.rows);
+  el.style.setProperty('--lss-rows', item.autoHeight ? 1 : item.rows);
   el.style.setProperty('--lss-order', item.order);
  });
 
@@ -171,23 +188,102 @@ document.lss_helper.printLayoutSettings = () => {
   { value: 'box', label: 'Als Box im Raster' },
  ]);
 
- const spanOptions = [
-  { value: 'auto', label: 'Automatisch' },
-  { value: '1', label: '1 Spalte' },
-  { value: '2', label: '2 Spalten' },
-  { value: '3', label: '3 Spalten' },
-  { value: '4', label: '4 Spalten' },
-  { value: 'full', label: 'Volle Breite' },
+ document.lss_helper.printLayoutBoxSettings();
+};
+
+// One card per box with position / width / height side by side (instead of 18 loose fields).
+// Values are stored in the same format as printSettingsNumberInput / printSettingsSelect, but saved on change.
+document.lss_helper.printLayoutBoxSettings = () => {
+ const settingsContainer = document.getElementById('lss_helper_settings');
+ if (!settingsContainer) {
+  return;
+ }
+ let cards = document.getElementById('lss_helper_layout_boxes');
+ if (!cards) {
+  cards = document.createElement('div');
+  cards.id = 'lss_helper_layout_boxes';
+  cards.classList = 'col-sm-12';
+  settingsContainer.appendChild(cards);
+ }
+
+ const fields = [
+  { key: 'order', label: 'Position', type: 'number' },
+  {
+   key: 'span',
+   label: 'Breite',
+   options: [
+    { value: 'auto', label: 'Automatisch' },
+    { value: '1', label: '1 Spalte' },
+    { value: '2', label: '2 Spalten' },
+    { value: '3', label: '3 Spalten' },
+    { value: '4', label: '4 Spalten' },
+    { value: 'full', label: 'Volle Breite' },
+   ],
+  },
+  {
+   key: 'rows',
+   label: 'Höhe',
+   options: [
+    { value: '1', label: '1 Reihe' },
+    { value: '2', label: '2 Reihen' },
+    { value: '3', label: '3 Reihen' },
+   ],
+  },
  ];
- const rowOptions = [
-  { value: '1', label: '1 Reihe' },
-  { value: '2', label: '2 Reihen' },
-  { value: '3', label: '3 Reihen' },
- ];
+
  document.lss_helper.layoutBoxes.forEach((box) => {
-  s.printSettingsNumberInput('layout_' + box.key + '_order', box.label + ': Position', 'col-sm-4 col-md-2');
-  s.printSettingsSelect('layout_' + box.key + '_span', box.label + ': Breite', 'col-sm-4 col-md-2', spanOptions);
-  s.printSettingsSelect('layout_' + box.key + '_rows', box.label + ': Höhe', 'col-sm-4 col-md-2', rowOptions);
+  let card = document.getElementById('lss_helper_layout_box_' + box.key);
+  if (!card) {
+   card = document.createElement('div');
+   card.id = 'lss_helper_layout_box_' + box.key;
+   card.className = 'lss_layout_card';
+   card.innerHTML = '<div class="lss_layout_card_title"><span></span><small></small></div><div class="lss_layout_card_fields"></div>';
+   card.querySelector('span').textContent = box.label;
+   const fieldContainer = card.querySelector('.lss_layout_card_fields');
+
+   fields.forEach((field) => {
+    const setting = 'layout_' + box.key + '_' + field.key;
+    const label = document.createElement('label');
+    label.textContent = field.label;
+    let input;
+    if (field.options) {
+     input = document.createElement('select');
+     const options = field.key === 'rows' && box.key === 'helper' ? [{ value: 'auto', label: 'Automatisch' }, ...field.options] : field.options;
+     options.forEach((option) => {
+      const opt = document.createElement('option');
+      opt.value = option.value;
+      opt.textContent = option.label;
+      input.appendChild(opt);
+     });
+     input.onchange = () => document.lss_helper.setSetting(setting, JSON.stringify(input.value));
+    } else {
+     input = document.createElement('input');
+     input.type = 'number';
+     input.step = '1';
+     input.onchange = () => document.lss_helper.setSetting(setting, String(parseInt(input.value) || 0));
+    }
+    input.id = 'lss_helper_settings_' + setting;
+    input.dataset.setting = setting;
+    label.appendChild(input);
+    fieldContainer.appendChild(label);
+   });
+   cards.appendChild(card);
+  }
+
+  // keep values in sync (other tab, defaults) unless the user is editing
+  card.querySelectorAll('[data-setting]').forEach((input) => {
+   const v = String(document.lss_helper.getSetting(input.dataset.setting));
+   if (input.value !== v && input !== document.activeElement) {
+    input.value = v;
+   }
+  });
+
+  const el = document.getElementById(box.id);
+  const hidden = !el || getComputedStyle(el).display === 'none';
+  const helperMode = box.key === 'helper' ? document.lss_helper.getSetting('layout_helper', '"bottom"') : '';
+  const status = { top: 'eigene Reihe oben', bottom: 'eigene Reihe unten' }[helperMode] || '';
+  card.querySelector('small').textContent = hidden ? 'ausgeblendet' : status;
+  card.classList.toggle('lss_layout_card_inactive', hidden);
  });
 };
 

@@ -19,4 +19,21 @@ html[data-lss-theme='solarized'] {
   --lsst-info: #2aa198;
   --lsst-on-status: #fdf6e3;
   --lsst-map-filter: brightness(0.75) sepia(0.15) saturate(0.85);
+
+  /* Solarized Dark: terminal look, monospace headings and numbers, sharp edges */
+  --lsst-heading-font: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+  --lsst-number-font: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+  --lsst-heading-weight: 500;
+  --lsst-heading-line: 2px solid #b58900;
+  --lsst-radius: 3px;
+  --lsst-radius-sm: 2px;
+  --lsst-list-gap: 1px;
+  --lsst-shadow: 0 0 0 1px #13505f, 0 4px 12px rgba(0, 0, 0, 0.4);
+  --lsst-shadow-sm: 0 0 0 1px #13505f;
+  --lsst-shadow-btn: none;
+  --lsst-btn-lift: 0;
+  --lsst-focus: 0 0 0 1px #b58900;
+  --lsst-glow-danger: 0 0 8px rgba(220, 50, 47, 0.45);
+  --lsst-scrollbar: #268bd2;
+  --lsst-selection: rgba(181, 137, 0, 0.35);
 }

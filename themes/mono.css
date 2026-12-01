@@ -19,4 +19,24 @@ html[data-lss-theme='mono'] {
   --lsst-info: #484d52;
   --lsst-on-status: #d6d6d6;
   --lsst-map-filter: grayscale(1) brightness(0.7) contrast(0.9);
+
+  /* Monochrom (matt): flat, sharp, no shadows, small caps headings */
+  --lsst-heading-weight: 600;
+  --lsst-heading-transform: uppercase;
+  --lsst-heading-spacing: 0.12em;
+  --lsst-number-font: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+  --lsst-heading-line: 1px solid #3a3a3a;
+  --lsst-radius: 0;
+  --lsst-radius-sm: 0;
+  --lsst-list-gap: 1px;
+  --lsst-shadow: none;
+  --lsst-shadow-sm: none;
+  --lsst-shadow-btn: none;
+  --lsst-glow-danger: none;
+  --lsst-btn-lift: 0;
+  --lsst-transition: 0s;
+  --lsst-focus: 0 0 0 1px #9a9a9a;
+  --lsst-scrollbar: #3a3a3a;
+  --lsst-selection: rgba(255, 255, 255, 0.15);
+  --lsst-fms-filter: saturate(0.45) brightness(0.85);
 }

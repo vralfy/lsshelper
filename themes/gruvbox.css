@@ -19,4 +19,23 @@ html[data-lss-theme='gruvbox'] {
   --lsst-info: #427b58;
   --lsst-on-status: #fbf1c7;
   --lsst-map-filter: brightness(0.8) sepia(0.2) saturate(0.85);
+
+  /* Gruvbox: warm retro, slab headings in caps, chunky shadows */
+  --lsst-bg-image: radial-gradient(ellipse at top left, #32302f 0%, #282828 70%);
+  --lsst-accent-bg: linear-gradient(180deg, #3c3836, #32302f);
+  --lsst-header-bg: linear-gradient(180deg, #504945, #45403d);
+  --lsst-heading-font: 'Rockwell', 'Roboto Slab', 'Georgia', serif;
+  --lsst-heading-weight: 700;
+  --lsst-heading-transform: uppercase;
+  --lsst-heading-spacing: 0.06em;
+  --lsst-heading-line: 3px solid #d79921;
+  --lsst-radius: 6px;
+  --lsst-radius-sm: 4px;
+  --lsst-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+  --lsst-shadow-sm: 2px 2px 0 rgba(0, 0, 0, 0.35);
+  --lsst-shadow-btn: 2px 2px 0 rgba(0, 0, 0, 0.35);
+  --lsst-btn-lift: -2px;
+  --lsst-focus: 0 0 0 2px #d79921;
+  --lsst-scrollbar: #7c6f64;
+  --lsst-selection: rgba(215, 153, 33, 0.35);
 }

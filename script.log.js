@@ -1,7 +1,7 @@
 document.lss_helper_versions = {
  lss_helper: {
   name: 'LSS-Helper',
-  version: '202608-31-01',
+  version: '202612-01-01',
   file: 'lsshelper.user.js',
  },
  lss_helper_distribution: {

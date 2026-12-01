@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Leistellenspiel Helper
 // @namespace    http://tampermonkey.net/
-// @version      202608-31-01
+// @version      202612-01-01
 // @description  try to take over the world!
 // @author       You
 // @match        *://*.leitstellenspiel.de/
@@ -12,7 +12,7 @@
 (function () {
  'use strict';
  document.lss_helper = {
-  version: '202608-31-01',
+  version: '202612-01-01',
   storage: localStorage,
   vehicleTypes: {
    0: '🚒 LF20',

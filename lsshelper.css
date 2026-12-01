@@ -167,6 +167,8 @@
     overflow: auto;
     padding-bottom: 15px !important;
   }
+  /* narrow helper: long mission names must not widen the whole page (scroll inside the helper instead) */
+  body.lss_layout:not(.bigMap) #lss_helper[data-lss-layout-item] > .panel > .panel-body { overflow-x: auto; }
 }
 
 /* Layout settings: one card per box (script.layout.js) */
