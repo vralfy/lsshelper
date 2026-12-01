@@ -70,7 +70,7 @@ html[data-lss-theme='neon'] body {
   --lss-finishing-hover: color-mix(in srgb, #00c48c 45%, #0d0c1d);
   --lss-stuck: color-mix(in srgb, #7b2fff 35%, #0d0c1d);
   --lss-stuck-hover: color-mix(in srgb, #7b2fff 50%, #0d0c1d);
-  --lss-verband: color-mix(in srgb, #00e5ff 25%, #0d0c1d);
+  --lss-verband: #00e5ff;
 }
 html[data-lss-theme='neon'] #lss_helper_missions > li { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 0 12px rgba(0, 0, 0, 0.4); }
 @keyframes lsst-neon-pulse {
