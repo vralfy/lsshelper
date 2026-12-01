@@ -7,10 +7,10 @@
 //   ui_layout                on/off
 //   layout_columns           number of columns, 0 = automatic (by screen width and visible boxes)
 //   layout_height            box height in % of the visible screen height (per grid row)
-//   layout_helper            'bottom' | 'top' (own full row) or 'box' (regular box in the grid)
+//   layout_helper            'bottom' | 'top' (own row below/above the boxes) or 'box' (placed freely in the grid)
 //   layout_<box>_order       position (lower = earlier)
 //   layout_<box>_span        'auto' | '1'..'4' | 'full' columns
-//   layout_<box>_rows        '1'..'3' rows
+//   layout_<box>_rows        '1'..'3' rows, helper also 'auto' (height of its content, no inner scrolling)
 
 document.lss_helper.layoutBoxes = [
  { key: 'map', id: 'map_outer', label: 'Karte' },

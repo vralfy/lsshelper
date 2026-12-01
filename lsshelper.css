@@ -169,6 +169,42 @@
   }
 }
 
+/* Layout settings: one card per box (script.layout.js) */
+#lss_helper_layout_boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.lss_layout_card {
+  border: 1px solid var(--lss-border-dark);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+.lss_layout_card_inactive { opacity: 0.55; }
+.lss_layout_card_title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+.lss_layout_card_title small { font-weight: normal; opacity: 0.8; }
+.lss_layout_card_fields {
+  display: grid;
+  grid-template-columns: 70px 1fr 1fr;
+  gap: 6px;
+}
+.lss_layout_card_fields label {
+  display: flex;
+  flex-direction: column;
+  font-weight: normal;
+  font-size: 11px;
+  margin: 0;
+  opacity: 0.9;
+}
+.lss_layout_card_fields :is(input, select) { width: 100%; min-width: 0; font-size: 12px; }
+
 /* ------------------------------------------------------------------ */
 /* Themes: only active when <html data-lss-theme="..."> is set         */
 /* `!important` is needed because the game's `body.dark ...` rules use */
@@ -197,6 +233,38 @@
   --lsst-info: #3a8597;
   --lsst-on-status: #f2f4f7;
   --lsst-map-filter: brightness(0.75) contrast(0.95) saturate(0.85);
+
+  /* backgrounds (may be gradients) */
+  --lsst-bg-image: none;
+  --lsst-accent-bg: var(--lsst-accent);
+  --lsst-header-bg: var(--lsst-header);
+  --lsst-backdrop: none;
+
+  /* typography (system fonts only, nothing is downloaded) */
+  --lsst-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --lsst-heading-font: var(--lsst-font);
+  --lsst-heading-weight: 600;
+  --lsst-heading-transform: none;
+  --lsst-heading-spacing: normal;
+  --lsst-number-font: var(--lsst-font);
+
+  /* shape */
+  --lsst-radius: 8px;
+  --lsst-radius-sm: 5px;
+  --lsst-heading-line: 0 solid transparent;
+  --lsst-list-gap: 2px;
+
+  /* effects */
+  --lsst-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --lsst-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --lsst-shadow-btn: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --lsst-glow-danger: 0 0 10px color-mix(in srgb, var(--lsst-danger) 35%, transparent);
+  --lsst-focus: 0 0 0 2px color-mix(in srgb, var(--lsst-link) 55%, transparent);
+  --lsst-btn-lift: -1px;
+  --lsst-transition: 0.15s ease;
+  --lsst-scrollbar: var(--lsst-header);
+  --lsst-selection: color-mix(in srgb, var(--lsst-link) 35%, transparent);
+  --lsst-fms-filter: none;
 }
 
 /* Helper colors mapped onto the theme palette. Declared on body so the
@@ -309,3 +377,57 @@ html[data-lss-theme] .progress-bar-info { background-color: var(--lsst-info) !im
 
 /* Map: dim tiles a little */
 html[data-lss-theme] .leaflet-tile { filter: var(--lsst-map-filter); opacity: 1 !important; }
+
+/* ---- Shape, typography, effects ---------------------------------- */
+/* Radius is set without !important so bootstrap's .btn-group / .input-group rules (higher specificity)
+   still square the inner edges of grouped buttons. */
+html[data-lss-theme] body { font-family: var(--lsst-font); background-image: var(--lsst-bg-image) !important; background-attachment: fixed; }
+html[data-lss-theme] ::selection { background: var(--lsst-selection); }
+html[data-lss-theme] * { scrollbar-color: var(--lsst-scrollbar) transparent; scrollbar-width: thin; }
+
+/* navbar */
+html[data-lss-theme] .navbar-default { background: var(--lsst-accent-bg) !important; box-shadow: var(--lsst-shadow); backdrop-filter: var(--lsst-backdrop); }
+
+/* panels / windows */
+html[data-lss-theme] .panel, html[data-lss-theme] .modal-content, html[data-lss-theme] #lightbox_box { border-radius: var(--lsst-radius); box-shadow: var(--lsst-shadow); }
+html[data-lss-theme] .panel > .panel-heading, html[data-lss-theme] .modal-header { border-radius: var(--lsst-radius) var(--lsst-radius) 0 0; }
+html[data-lss-theme] .panel > .panel-body:last-child, html[data-lss-theme] .panel > .panel-footer { border-radius: 0 0 var(--lsst-radius) var(--lsst-radius); }
+html[data-lss-theme] .panel-heading, html[data-lss-theme] .modal-header, html[data-lss-theme] .panel-footer { background: var(--lsst-header-bg) !important; }
+html[data-lss-theme] .panel-heading, html[data-lss-theme] .modal-header { border-top: var(--lsst-heading-line) !important; }
+html[data-lss-theme] .panel-heading, html[data-lss-theme] .modal-title, html[data-lss-theme] .separator, html[data-lss-theme] h1, html[data-lss-theme] h2, html[data-lss-theme] h3, html[data-lss-theme] h4 {
+  font-family: var(--lsst-heading-font);
+  font-weight: var(--lsst-heading-weight);
+  text-transform: var(--lsst-heading-transform);
+  letter-spacing: var(--lsst-heading-spacing);
+}
+/* buttons, inputs and labels inside headings keep the body font */
+html[data-lss-theme] .panel-heading :is(.btn, input, select, .label) { font-family: var(--lsst-font); text-transform: none; letter-spacing: normal; font-weight: normal; }
+/* nested panels (missions, building captions) are flatter than windows */
+html[data-lss-theme] .panel .panel, html[data-lss-theme] .building_list_caption { box-shadow: var(--lsst-shadow-sm); border-radius: var(--lsst-radius-sm); }
+html[data-lss-theme] .panel .panel > .panel-heading { border-radius: var(--lsst-radius-sm) var(--lsst-radius-sm) 0 0; border-top: 0 !important; text-transform: none; letter-spacing: normal; }
+html[data-lss-theme] .panel .panel > .panel-body:last-child { border-radius: 0 0 var(--lsst-radius-sm) var(--lsst-radius-sm); }
+html[data-lss-theme] .mission_panel_red { box-shadow: var(--lsst-shadow-sm), var(--lsst-glow-danger); }
+
+/* buttons, inputs, labels */
+html[data-lss-theme] .btn { border-radius: var(--lsst-radius-sm); box-shadow: var(--lsst-shadow-btn) !important; transition: filter var(--lsst-transition), transform var(--lsst-transition), box-shadow var(--lsst-transition); }
+html[data-lss-theme] .btn:hover { transform: translateY(var(--lsst-btn-lift)); }
+html[data-lss-theme] .btn:active, html[data-lss-theme] .btn.active { transform: none; box-shadow: none !important; }
+html[data-lss-theme] :is(input:not([type='checkbox']):not([type='radio']), select, textarea, .form-control) { border-radius: var(--lsst-radius-sm); box-shadow: none !important; transition: box-shadow var(--lsst-transition); }
+html[data-lss-theme] :is(input, select, textarea, .form-control, .btn):focus-visible { outline: none; box-shadow: var(--lsst-focus) !important; }
+html[data-lss-theme] :is(.label, .badge, .building_list_fms) { border-radius: var(--lsst-radius-sm); }
+html[data-lss-theme] .label-primary { background-color: var(--lsst-primary) !important; color: var(--lsst-on-status) !important; }
+html[data-lss-theme] .label-success { background-color: var(--lsst-success) !important; color: var(--lsst-on-status) !important; }
+html[data-lss-theme] .label-warning { background-color: var(--lsst-warning) !important; color: var(--lsst-on-status) !important; }
+html[data-lss-theme] .label-danger { background-color: var(--lsst-danger) !important; color: var(--lsst-on-status) !important; }
+html[data-lss-theme] .label-info { background-color: var(--lsst-info) !important; color: var(--lsst-on-status) !important; }
+/* FMS status colors keep their meaning, themes may only tone them down */
+html[data-lss-theme] .building_list_fms { filter: var(--lsst-fms-filter); }
+html[data-lss-theme] .dropdown-menu { border-radius: var(--lsst-radius-sm); box-shadow: var(--lsst-shadow) !important; backdrop-filter: var(--lsst-backdrop); }
+html[data-lss-theme] :is(.progress, .alert, .well, .nav-tabs > li > a, .pagination > li > a) { border-radius: var(--lsst-radius-sm); }
+html[data-lss-theme] :is(.leaflet-bar, .leaflet-control-layers) { border-radius: var(--lsst-radius-sm); box-shadow: var(--lsst-shadow-sm) !important; overflow: hidden; }
+
+/* LSS Helper lists */
+html[data-lss-theme] #lss_helper_missions > li { border-radius: var(--lsst-radius-sm); margin-bottom: var(--lsst-list-gap); transition: filter var(--lsst-transition); }
+html[data-lss-theme] :is(#lss_helper_missions, .lss_available, .lss_in_motion, .lss_unavailable) { font-family: var(--lsst-number-font); font-variant-numeric: tabular-nums; }
+html[data-lss-theme] :is(.lss_available, .lss_in_motion, .lss_unavailable) { border-radius: var(--lsst-radius-sm); }
+html[data-lss-theme] .lss_layout_card { background: var(--lsst-surface-2); border-color: var(--lsst-border); border-radius: var(--lsst-radius-sm); box-shadow: var(--lsst-shadow-sm); }
