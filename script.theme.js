@@ -9,6 +9,8 @@ document.lss_helper.themes = [
  { value: 'gruvbox', label: 'Gruvbox' },
  { value: 'paper', label: 'Soft Light' },
  { value: 'mono', label: 'Monochrom (matt)' },
+ { value: 'retro', label: 'Retro Pixel' },
+ { value: 'neon', label: 'Neon' },
 ];
 
 document.lss_helper.fetchThemeCss = (theme, repoUrl) => {
@@ -81,6 +83,33 @@ document.lss_helper.applyThemeToFrames = () => {
  });
 };
 
+// Last loaded theme in localStorage. lsshelper.user.js applies it at document-start (main page and popups),
+// so the original game colors do not flash up while the theme is fetched from github.
+document.lss_helper.themeCacheKey = 'lss_helper_cache_theme';
+
+document.lss_helper.cacheTheme = (theme, vars) => {
+ if (theme !== 'original' && !vars) {
+  // fetch failed, keep the last working version
+  return;
+ }
+ try {
+  const content = JSON.stringify({ theme, vars });
+  if (localStorage.getItem(document.lss_helper.themeCacheKey) !== content) {
+   localStorage.setItem(document.lss_helper.themeCacheKey, content);
+  }
+ } catch (e) {
+  document.lss_helper.warn('LSS Helper could not cache theme', e);
+ }
+};
+
+document.lss_helper.getCachedTheme = () => {
+ try {
+  return JSON.parse(localStorage.getItem(document.lss_helper.themeCacheKey) || 'null');
+ } catch (_e) {
+  return null;
+ }
+};
+
 document.lss_helper.updateTheme = (force) => {
  const theme = document.lss_helper.getTheme();
  const loaded = document.lss_helper.themeCss;
@@ -99,9 +128,18 @@ document.lss_helper.updateTheme = (force) => {
   }
   document.lss_helper.themeCss = { theme, vars: content };
   document.lss_helper.themeLoading = null;
+  document.lss_helper.cacheTheme(theme, content);
   document.lss_helper.updateTheme();
  });
 };
+
+// Use the cached theme until the fresh one is loaded (popups opened in the meantime are themed right away).
+if (!document.lss_helper.themeCss) {
+ const cached = document.lss_helper.getCachedTheme();
+ if (cached?.theme === document.lss_helper.getTheme()) {
+  document.lss_helper.themeCss = cached;
+ }
+}
 
 // This file is re-evaluated on every remote update: reload the css (picks up changes) but keep a single interval.
 document.lss_helper.updateTheme(true);

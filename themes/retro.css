@@ -1,0 +1,78 @@
+/* LSS Helper theme: Retro Pixel - 8 bit look (palette based on "Sweetie 16" by GrafxKid) */
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&display=swap');
+
+html[data-lss-theme='retro'] {
+  --lsst-bg: #1a1c2c;
+  --lsst-surface: #29366f;
+  --lsst-surface-2: #333c57;
+  --lsst-header: #5d275d;
+  --lsst-border: #0d0e16;
+  --lsst-text: #f4f4f4;
+  --lsst-text-muted: #94b0c2;
+  --lsst-link: #73eff7;
+  --lsst-accent: #5d275d;
+  --lsst-accent-text: #ffcd75;
+  --lsst-input-bg: #1a1c2c;
+  --lsst-input-text: #a7f070;
+  --lsst-primary: #3b5dc9;
+  --lsst-success: #38b764;
+  --lsst-warning: #ef7d57;
+  --lsst-danger: #b13e53;
+  --lsst-info: #257179;
+  --lsst-on-status: #f4f4f4;
+  --lsst-map-filter: saturate(1.3) contrast(1.1);
+
+  /* Retro Pixel: hard edges, hard drop shadows, pixel fonts */
+  --lsst-bg-image: repeating-conic-gradient(#1a1c2c 0% 25%, #1e2134 0% 50%) 0 0 / 16px 16px;
+  --lsst-header-bg: #5d275d;
+  --lsst-font: 'Pixelify Sans', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --lsst-heading-font: 'Press Start 2P', 'Pixelify Sans', monospace;
+  --lsst-heading-weight: 400;
+  --lsst-heading-transform: uppercase;
+  --lsst-heading-spacing: 0;
+  --lsst-number-font: 'Pixelify Sans', ui-monospace, monospace;
+  --lsst-radius: 0;
+  --lsst-radius-sm: 0;
+  --lsst-heading-line: 4px solid #ffcd75;
+  --lsst-list-gap: 3px;
+  --lsst-shadow: 6px 6px 0 #0d0e16;
+  --lsst-shadow-sm: 3px 3px 0 #0d0e16;
+  --lsst-shadow-btn: inset -3px -3px 0 rgba(0, 0, 0, 0.35), inset 3px 3px 0 rgba(255, 255, 255, 0.25);
+  --lsst-glow-danger: 0 0 0 2px #b13e53;
+  --lsst-btn-lift: -2px;
+  --lsst-transition: 0s;
+  --lsst-focus: 0 0 0 3px #ffcd75;
+  --lsst-scrollbar: #566c86;
+  --lsst-selection: #ef7d57;
+
+  --lsst-fms-text: #1a1c2c;
+  --lsst-fms-1: #41a6f6;
+  --lsst-fms-2: #a7f070;
+  --lsst-fms-3: #ffcd75;
+  --lsst-fms-4: #ef7d57;
+  --lsst-fms-5: #b13e53;
+  --lsst-fms-6: #333c57;
+  --lsst-fms-6-text: #94b0c2;
+  --lsst-fms-7: #ef7d57;
+  --lsst-fms-8: #73eff7;
+  /* blink like an old 8 bit game: hard on/off, no fading */
+  --lsst-fms-5-animation: lsst-fms-blink 0.6s steps(1) infinite;
+}
+
+/* --- Retro Pixel extras --- */
+html[data-lss-theme='retro'] body { -webkit-font-smoothing: none; font-smooth: never; }
+/* headings in "Press Start 2P" are very wide, keep them small */
+html[data-lss-theme='retro'] :is(.panel-heading, .modal-title, .separator, h1, h2, h3, h4) { font-size: 0.78em; line-height: 1.7; }
+html[data-lss-theme='retro'] :is(h1, h2) { font-size: 1.1em; }
+html[data-lss-theme='retro'] .panel-heading :is(.btn, input, select, .label) { font-size: 12px; }
+/* chunky 2px pixel borders */
+html[data-lss-theme='retro'] :is(.panel, .modal-content, #lightbox_box, .btn, .dropdown-menu, .well, .alert, .progress, .label, .building_list_fms, .lss_layout_card) { border: 2px solid #0d0e16 !important; }
+html[data-lss-theme='retro'] :is(input:not([type='checkbox']):not([type='radio']), select, textarea, .form-control) { border: 2px solid #566c86 !important; box-shadow: inset 2px 2px 0 #0d0e16 !important; }
+/* buttons press down like a physical key */
+html[data-lss-theme='retro'] .btn:active, html[data-lss-theme='retro'] .btn.active { transform: translate(2px, 2px); box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.35) !important; }
+/* progress bars in blocks */
+html[data-lss-theme='retro'] .progress-bar { -webkit-mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 10px); mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 10px); }
+html[data-lss-theme='retro'] .progress { padding: 2px; height: auto; min-height: 20px; }
+/* separators look like dotted 8 bit lines */
+html[data-lss-theme='retro'] .separator { color: #ffcd75 !important; border-bottom: 4px dotted #566c86; }
+html[data-lss-theme='retro'] .leaflet-tile { image-rendering: pixelated; }

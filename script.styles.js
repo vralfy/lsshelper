@@ -22,6 +22,14 @@ document.lss_helper.updateStyle = (repoUrl) => {
       } else {
         style_inline.innerHTML = response;
       }
+      // cache for the next page load: lsshelper.user.js applies it at document-start, before anything is fetched
+      try {
+        if (response && localStorage.getItem('lss_helper_cache_style') !== response) {
+          localStorage.setItem('lss_helper_cache_style', response);
+        }
+      } catch (e) {
+        document.lss_helper.warn('LSS Helper could not cache lsshelper.css', e);
+      }
 
       return response;
     })

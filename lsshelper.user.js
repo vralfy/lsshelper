@@ -4,12 +4,56 @@
 // @version      202612-01-01
 // @description  try to take over the world!
 // @author       You
-// @match        *://*.leitstellenspiel.de/
+// @match        *://*.leitstellenspiel.de/*
+// @run-at       document-start
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=leitstellenspiel.de
 // @grant        none
 // ==/UserScript==
 
+// Runs at document-start on every page of the game (also inside the mission/vehicle popups):
+// applies the last loaded lsshelper.css + theme from localStorage right away, so the original colors
+// do not flash up while the current files are fetched from github (see script.styles.js / script.theme.js).
 (function () {
+ 'use strict';
+ const root = document.documentElement;
+ const ids = ['lss_helper_style_inline', 'lss_helper_theme_vars'];
+ const upsertStyle = (id, content) => {
+  let style = document.getElementById(id);
+  if (!style) {
+   style = document.createElement('style');
+   style.id = id;
+   (document.head || root).appendChild(style);
+  }
+  style.textContent = content;
+ };
+
+ try {
+  const css = localStorage.getItem('lss_helper_cache_style');
+  const cached = JSON.parse(localStorage.getItem('lss_helper_cache_theme') || 'null');
+  const theme = JSON.parse(localStorage.getItem('lss_helper_theme') || '"original"');
+  if (css) {
+   upsertStyle(ids[0], css);
+  }
+  if (cached && cached.theme === theme && theme !== 'original') {
+   upsertStyle(ids[1], cached.vars || '');
+   root.setAttribute('data-lss-theme', theme);
+  }
+ } catch (e) {
+  console.error('LSS Helper could not apply cached theme', e);
+ }
+
+ // at document-start there is no <head> yet: once parsed, move the styles behind the game's stylesheets
+ document.addEventListener('DOMContentLoaded', () => {
+  ids.forEach((id) => {
+   const style = document.getElementById(id);
+   if (style && document.head) {
+    document.head.appendChild(style);
+   }
+  });
+ });
+})();
+
+const lssHelperMain = function () {
  'use strict';
  document.lss_helper = {
   version: '202612-01-01',
@@ -738,4 +782,13 @@
  document.lss_helper.autoPrisonerMission();
 
  document.lss_helper.fetchRemotes();
-})();
+};
+
+// the helper itself only runs on the main page, not in popups or other pages
+if (window.top === window.self && window.location.pathname === '/') {
+ if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', lssHelperMain);
+ } else {
+  lssHelperMain();
+ }
+}

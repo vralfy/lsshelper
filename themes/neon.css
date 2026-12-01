@@ -1,0 +1,112 @@
+/* LSS Helper theme: Neon - futuristic, dark with glowing cyan/magenta accents */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600&family=Share+Tech+Mono&display=swap');
+
+html[data-lss-theme='neon'] {
+  --lsst-bg: #07060f;
+  --lsst-surface: #0d0c1d;
+  --lsst-surface-2: #14122b;
+  --lsst-header: #1a1638;
+  --lsst-border: #2b2660;
+  --lsst-text: #d8e6ff;
+  --lsst-text-muted: #7c86b8;
+  --lsst-link: #00e5ff;
+  --lsst-accent: #0d0c1d;
+  --lsst-accent-text: #00e5ff;
+  --lsst-input-bg: #07060f;
+  --lsst-input-text: #00e5ff;
+  --lsst-primary: #7b2fff;
+  --lsst-success: #00c48c;
+  --lsst-warning: #ffb000;
+  --lsst-danger: #ff2e88;
+  --lsst-info: #00a8d6;
+  --lsst-on-status: #ffffff;
+  --lsst-map-filter: invert(1) hue-rotate(200deg) brightness(0.75) contrast(1.2) saturate(0.7);
+
+  /* Neon: glass panels, glowing edges, tech fonts */
+  --lsst-bg-image: linear-gradient(rgba(0, 229, 255, 0.05) 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, rgba(0, 229, 255, 0.05) 1px, transparent 1px) 0 0 / 40px 40px, radial-gradient(ellipse at 50% -10%, rgba(123, 47, 255, 0.35), transparent 60%), radial-gradient(ellipse at 100% 110%, rgba(255, 46, 136, 0.18), transparent 50%), #07060f;
+  --lsst-accent-bg: linear-gradient(90deg, rgba(13, 12, 29, 0.85), rgba(26, 22, 56, 0.85));
+  --lsst-header-bg: linear-gradient(90deg, rgba(123, 47, 255, 0.28), rgba(0, 229, 255, 0.08));
+  --lsst-backdrop: blur(8px) saturate(1.4);
+  --lsst-font: 'Rajdhani', system-ui, 'Segoe UI', sans-serif;
+  --lsst-heading-font: 'Orbitron', 'Rajdhani', sans-serif;
+  --lsst-heading-weight: 700;
+  --lsst-heading-transform: uppercase;
+  --lsst-heading-spacing: 0.14em;
+  --lsst-number-font: 'Share Tech Mono', ui-monospace, Consolas, monospace;
+  --lsst-radius: 4px;
+  --lsst-radius-sm: 3px;
+  --lsst-heading-line: 1px solid #00e5ff;
+  --lsst-shadow: 0 0 0 1px rgba(0, 229, 255, 0.25), 0 0 18px rgba(0, 229, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.6);
+  --lsst-shadow-sm: 0 0 0 1px rgba(123, 47, 255, 0.35), 0 0 8px rgba(123, 47, 255, 0.15);
+  --lsst-shadow-btn: 0 0 8px color-mix(in srgb, currentColor 25%, transparent);
+  --lsst-glow-danger: 0 0 14px rgba(255, 46, 136, 0.55);
+  --lsst-btn-lift: 0;
+  --lsst-transition: 0.2s ease;
+  --lsst-focus: 0 0 0 1px #00e5ff, 0 0 12px rgba(0, 229, 255, 0.7);
+  --lsst-scrollbar: #2b2660;
+  --lsst-selection: rgba(255, 46, 136, 0.45);
+
+  --lsst-fms-text: #07060f;
+  --lsst-fms-1: #3d8bff;
+  --lsst-fms-2: #00f5a0;
+  --lsst-fms-3: #ffd000;
+  --lsst-fms-4: #ff7a00;
+  --lsst-fms-5: #ff2e88;
+  --lsst-fms-6: #14122b;
+  --lsst-fms-6-text: #5a6290;
+  --lsst-fms-7: #ff9e3d;
+  --lsst-fms-8: #00e5ff;
+  --lsst-fms-5-animation: lsst-neon-pulse 1.2s ease-in-out infinite;
+}
+
+/* --- Neon extras --- */
+/* helper mission list: dark tinted rows instead of full neon areas */
+html[data-lss-theme='neon'] body {
+  --lss-unattended: color-mix(in srgb, #ff2e88 32%, #0d0c1d);
+  --lss-unattended-hover: color-mix(in srgb, #ff2e88 50%, #0d0c1d);
+  --lss-attended: color-mix(in srgb, #ffb000 28%, #0d0c1d);
+  --lss-attended-hover: color-mix(in srgb, #ffb000 45%, #0d0c1d);
+  --lss-finishing: color-mix(in srgb, #00c48c 28%, #0d0c1d);
+  --lss-finishing-hover: color-mix(in srgb, #00c48c 45%, #0d0c1d);
+  --lss-stuck: color-mix(in srgb, #7b2fff 35%, #0d0c1d);
+  --lss-stuck-hover: color-mix(in srgb, #7b2fff 50%, #0d0c1d);
+  --lss-verband: color-mix(in srgb, #00e5ff 25%, #0d0c1d);
+}
+html[data-lss-theme='neon'] #lss_helper_missions > li { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 0 12px rgba(0, 0, 0, 0.4); }
+@keyframes lsst-neon-pulse {
+  0%, 100% { box-shadow: 0 0 4px #ff2e88; filter: none; }
+  50% { box-shadow: 0 0 14px 2px #ff2e88; filter: brightness(1.35); }
+}
+html[data-lss-theme='neon'] body { font-size: 15px; }
+/* glowing headline text */
+html[data-lss-theme='neon'] :is(.panel-heading, .modal-title, .separator, h1, h2, h3, h4) { color: #e9f6ff !important; text-shadow: 0 0 6px rgba(0, 229, 255, 0.65); }
+html[data-lss-theme='neon'] .panel-heading { font-size: 0.9em; }
+html[data-lss-theme='neon'] .navbar-default .navbar-brand { text-shadow: 0 0 8px #00e5ff; font-family: var(--lsst-heading-font); letter-spacing: 0.1em; }
+/* glass panels */
+html[data-lss-theme='neon'] :is(.panel, .modal-content, #lightbox_box, #missions_outer, #buildings_outer, #chat_outer, #radio_outer) { background-color: rgba(13, 12, 29, 0.82) !important; backdrop-filter: blur(6px); }
+html[data-lss-theme='neon'] .panel-body { background-color: transparent !important; }
+/* outline style buttons that light up on hover */
+html[data-lss-theme='neon'] .btn:not(.btn-default) { background-color: color-mix(in srgb, var(--lsst-btn-c) 22%, transparent) !important; color: color-mix(in srgb, var(--lsst-btn-c) 35%, #fff) !important; border: 1px solid var(--lsst-btn-c) !important; }
+html[data-lss-theme='neon'] .btn:not(.btn-default):hover { background-color: color-mix(in srgb, var(--lsst-btn-c) 45%, transparent) !important; box-shadow: 0 0 12px var(--lsst-btn-c) !important; filter: none; }
+html[data-lss-theme='neon'] .btn { --lsst-btn-c: var(--lsst-primary); }
+html[data-lss-theme='neon'] .btn-success { --lsst-btn-c: var(--lsst-success); }
+html[data-lss-theme='neon'] .btn-warning { --lsst-btn-c: var(--lsst-warning); }
+html[data-lss-theme='neon'] .btn-danger { --lsst-btn-c: var(--lsst-danger); }
+html[data-lss-theme='neon'] .btn-info { --lsst-btn-c: var(--lsst-info); }
+html[data-lss-theme='neon'] .btn-default:hover { box-shadow: 0 0 10px rgba(0, 229, 255, 0.5) !important; border-color: #00e5ff !important; }
+/* glowing status lights and progress bars */
+html[data-lss-theme='neon'] .building_list_fms_2 { box-shadow: 0 0 6px rgba(0, 245, 160, 0.6); }
+html[data-lss-theme='neon'] .building_list_fms_3 { box-shadow: 0 0 6px rgba(255, 208, 0, 0.6); }
+html[data-lss-theme='neon'] .building_list_fms_4 { box-shadow: 0 0 6px rgba(255, 122, 0, 0.6); }
+html[data-lss-theme='neon'] .building_list_fms_1 { box-shadow: 0 0 6px rgba(61, 139, 255, 0.6); }
+html[data-lss-theme='neon'] .building_list_fms_7 { box-shadow: 0 0 6px rgba(255, 158, 61, 0.6); }
+html[data-lss-theme='neon'] .building_list_fms_8 { box-shadow: 0 0 6px rgba(0, 229, 255, 0.6); }
+html[data-lss-theme='neon'] .progress-bar { box-shadow: 0 0 10px var(--lsst-primary) !important; color: #fff; }
+html[data-lss-theme='neon'] .progress-bar-danger { box-shadow: 0 0 10px #ff2e88 !important; }
+html[data-lss-theme='neon'] .progress-bar-warning { box-shadow: 0 0 10px #ffb000 !important; }
+html[data-lss-theme='neon'] .progress-bar-success { box-shadow: 0 0 10px #00c48c !important; }
+html[data-lss-theme='neon'] .progress { overflow: visible; }
+/* inputs like a terminal */
+html[data-lss-theme='neon'] :is(input:not([type='checkbox']):not([type='radio']), select, textarea, .form-control) { font-family: var(--lsst-number-font); border-color: #2b2660 !important; }
+html[data-lss-theme='neon'] .separator { border-bottom: 1px solid; border-image: linear-gradient(90deg, #ff2e88, #7b2fff, #00e5ff) 1; }
+html[data-lss-theme='neon'] .mission_panel_red { border-left-color: #ff2e88 !important; }
