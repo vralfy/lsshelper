@@ -1,0 +1,22 @@
+/* LSS Helper theme: Soft Light - overrides the --lsst-* palette from lsshelper.css */
+html[data-lss-theme='paper'] {
+  --lsst-bg: #ece8e1;
+  --lsst-surface: #f5f2ec;
+  --lsst-surface-2: #e6e1d8;
+  --lsst-header: #ddd6ca;
+  --lsst-border: #cbc3b5;
+  --lsst-text: #3b3a36;
+  --lsst-text-muted: #6d6a62;
+  --lsst-link: #2f6690;
+  --lsst-accent: #4a5a6a;
+  --lsst-accent-text: #f5f2ec;
+  --lsst-input-bg: #fbf9f5;
+  --lsst-input-text: #2d2c29;
+  --lsst-primary: #3f6e96;
+  --lsst-success: #5b8a5a;
+  --lsst-warning: #c2933a;
+  --lsst-danger: #b45a4f;
+  --lsst-info: #4f8a9a;
+  --lsst-on-status: #ffffff;
+  --lsst-map-filter: saturate(0.85);
+}

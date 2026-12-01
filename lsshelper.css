@@ -1,53 +1,91 @@
+/*
+ * LSS Helper colors.
+ * :root holds the original helper colors (used when no theme is selected).
+ * html[data-lss-theme] (set by script.theme.js) maps them onto the theme palette (--lsst-*),
+ * themes/<name>.css only overrides the --lsst-* palette.
+ */
+:root {
+  --lss-marker-red: red;
+  --lss-marker-yellow: yellow;
+  --lss-marker-green: green;
+
+  --lss-border-dark: #0007;
+  --lss-border-darker: #3337;
+  --lss-border-light: #fff7;
+  --lss-separator: #fff;
+  --lss-sending: #f00;
+
+  --lss-vehicle-bg: #505050;
+  --lss-available: #0a0;
+  --lss-in-motion: #aa0;
+  --lss-unavailable: #a00;
+  --lss-call: #f00;
+
+  --lss-state-text: #000;
+  --lss-finishing: #0f0;
+  --lss-finishing-hover: #5f5;
+  --lss-unattended: #f00;
+  --lss-unattended-hover: #f55;
+  --lss-attended: #ff0;
+  --lss-attended-hover: #ff5;
+  --lss-verband: #6a6;
+  --lss-stuck: #00f;
+  --lss-stuck-hover: #55f;
+  --lss-stuck-border: #f00;
+
+  --lss-panel-success: linear-gradient(to bottom, #01a901 0, #005900 100%);
+}
+
 /* #buildings_outer .panel-body {max-height: initial;height:initial;overflow:visible} */
 .leaflet-marker-icon[src*='red'], .leaflet-marker-icon[src*='rot']{
-  filter: drop-shadow(0px 0px 8px red);
+  filter: drop-shadow(0px 0px 8px var(--lss-marker-red));
 }
 .leaflet-marker-icon[src*='yellow'], .leaflet-marker-icon[src*='gelb']{
-  filter: drop-shadow(0px 0px 8px yellow);
+  filter: drop-shadow(0px 0px 8px var(--lss-marker-yellow));
 }
 .leaflet-marker-icon[src*='green'], .leaflet-marker-icon[src*='gruen']{
-  filter: drop-shadow(0px 0px 8px green);
+  filter: drop-shadow(0px 0px 8px var(--lss-marker-green));
 }
 
 .missionSideBarEntry { display: none }
 .block { display: block !important }
 .hidden, .mission_deleted { display: none !important }
 
-#lss_helper_missions > li { border-top: 1px solid #0007; border-bottom: 1px solid fff7; }
+#lss_helper_missions > li { border-top: 1px solid var(--lss-border-dark); border-bottom: 1px solid var(--lss-border-light); }
 #lss_helper_container #lss_helper_missions .sendVehicles {}
 #lss_helper_container #lss_helper_missions { border: 2px solid #0000; }
-#lss_helper_container.sendVehicles #lss_helper_missions { border: 2px solid #f00; }
+#lss_helper_container.sendVehicles #lss_helper_missions { border: 2px solid var(--lss-sending); }
 #lss_helper_container.sendVehicles #lss_helper_missions .sendVehicles { display: none }
 
-.lss_available, .lss_in_motion, .lss_unavailable {background: #505050;font-size:18px;padding:0 2px}
-.lss_available { color: #0a0; }
-.lss_in_motion { color: #aa0; }
-.lss_unavailable { color: #a00; }
-.lss_call { color: '#f00'; }
+.lss_available, .lss_in_motion, .lss_unavailable {background: var(--lss-vehicle-bg);font-size:18px;padding:0 2px}
+.lss_available { color: var(--lss-available); }
+.lss_in_motion { color: var(--lss-in-motion); }
+.lss_unavailable { color: var(--lss-unavailable); }
+.lss_call { color: var(--lss-call); }
 
-.state_finishing { color: #000; background: #0f0 }
-.state_finishing:hover { color: #000; background: #5f5 }
-.state_unattended { color: #000; background: #f00 }
-.state_unattended:hover { color: #000; background: #f55 }
-.state_attended { color: #000; background: #ff0 }
-.state_attended:hover { color: #000; background: #ff5 }
-.state_verband { border: 1px solid #6a6; border-radius: 20px }
-.state_stuck { border: 5px solid #f00; background: #00f }
-.state_stuck:hover { border: 5px solid #f00; background: #55f }
+.state_finishing { color: var(--lss-state-text); background: var(--lss-finishing) }
+.state_finishing:hover { color: var(--lss-state-text); background: var(--lss-finishing-hover) }
+.state_unattended { color: var(--lss-state-text); background: var(--lss-unattended) }
+.state_unattended:hover { color: var(--lss-state-text); background: var(--lss-unattended-hover) }
+.state_attended { color: var(--lss-state-text); background: var(--lss-attended) }
+.state_attended:hover { color: var(--lss-state-text); background: var(--lss-attended-hover) }
+.state_verband { border: 1px solid var(--lss-verband); border-radius: 20px }
+.state_stuck { border: 5px solid var(--lss-stuck-border); background: var(--lss-stuck) }
+.state_stuck:hover { border: 5px solid var(--lss-stuck-border); background: var(--lss-stuck-hover) }
 
 #mission_general_info, #back_to_mission { text-align:right }
 .mission_detail {
   display: block;
   padding: 2px 4px;
   margin: 0;
-  border-left: 1px solid #0007;
-  border-right: 1px solid #3337;
+  border-left: 1px solid var(--lss-border-dark);
+  border-right: 1px solid var(--lss-border-darker);
 }
 #missions .panel-success .panel-heading {
-  background: linear-gradient(to bottom, #01a901 0, #005900 100%) !important
+  background: var(--lss-panel-success) !important
 }
 #missions .panel-success .panel-body {
-  background: linear-gradient(to bottom, #01a901 0, #005900 100%) !important
+  background: var(--lss-panel-success) !important
 }
 
 .separator {
@@ -61,7 +99,7 @@
 .separator::after {
   content: '';
   flex: 1;
-  border-bottom: 1px solid #fff;
+  border-bottom: 1px solid var(--lss-separator);
 }
 
 .separator:not(:empty) {
@@ -75,3 +113,144 @@
 .separator:not(:empty)::after {
   margin-left: .25em;
 }
+
+/* ------------------------------------------------------------------ */
+/* Themes: only active when <html data-lss-theme="..."> is set         */
+/* `!important` is needed because the game's `body.dark ...` rules use */
+/* it as well.                                                         */
+/* ------------------------------------------------------------------ */
+
+/* Default palette (Midnight), overridden by themes/<name>.css.
+   :where() keeps specificity at 0, so theme files win regardless of load order. */
+:where(html[data-lss-theme]) {
+  --lsst-bg: #15181e;
+  --lsst-surface: #1d2129;
+  --lsst-surface-2: #252a34;
+  --lsst-header: #2b313c;
+  --lsst-border: #353c48;
+  --lsst-text: #c9ced6;
+  --lsst-text-muted: #8a93a2;
+  --lsst-link: #7fb0e8;
+  --lsst-accent: #2b313c;
+  --lsst-accent-text: #e3e7ee;
+  --lsst-input-bg: #252a34;
+  --lsst-input-text: #d6dbe3;
+  --lsst-primary: #3d6fa8;
+  --lsst-success: #3f8a5a;
+  --lsst-warning: #b08a2e;
+  --lsst-danger: #a8473f;
+  --lsst-info: #3a8597;
+  --lsst-on-status: #f2f4f7;
+  --lsst-map-filter: brightness(0.75) contrast(0.95) saturate(0.85);
+}
+
+/* Helper colors mapped onto the theme palette. Declared on body so the
+   --lsst-* values from html[data-lss-theme='x'] are resolved first. */
+html[data-lss-theme] body {
+  --lss-marker-red: var(--lsst-danger);
+  --lss-marker-yellow: var(--lsst-warning);
+  --lss-marker-green: var(--lsst-success);
+
+  --lss-border-dark: var(--lsst-border);
+  --lss-border-darker: var(--lsst-border);
+  --lss-border-light: var(--lsst-border);
+  --lss-separator: var(--lsst-border);
+  --lss-sending: var(--lsst-danger);
+
+  --lss-vehicle-bg: var(--lsst-surface-2);
+  --lss-available: color-mix(in srgb, var(--lsst-success) 60%, var(--lsst-text));
+  --lss-in-motion: color-mix(in srgb, var(--lsst-warning) 60%, var(--lsst-text));
+  --lss-unavailable: color-mix(in srgb, var(--lsst-danger) 60%, var(--lsst-text));
+  --lss-call: var(--lsst-danger);
+
+  --lss-state-text: var(--lsst-on-status);
+  --lss-finishing: var(--lsst-success);
+  --lss-finishing-hover: color-mix(in srgb, var(--lsst-success) 85%, white);
+  --lss-unattended: var(--lsst-danger);
+  --lss-unattended-hover: color-mix(in srgb, var(--lsst-danger) 85%, white);
+  --lss-attended: var(--lsst-warning);
+  --lss-attended-hover: color-mix(in srgb, var(--lsst-warning) 85%, white);
+  --lss-verband: var(--lsst-success);
+  --lss-stuck: var(--lsst-primary);
+  --lss-stuck-hover: color-mix(in srgb, var(--lsst-primary) 85%, white);
+  --lss-stuck-border: var(--lsst-danger);
+
+  --lss-panel-success: var(--lsst-success);
+}
+
+html[data-lss-theme], html[data-lss-theme] body { background-color: var(--lsst-bg) !important; color: var(--lsst-text) !important; }
+html[data-lss-theme] a { color: var(--lsst-link); }
+html[data-lss-theme] .text-muted, html[data-lss-theme] small { color: var(--lsst-text-muted); }
+
+/* Navbar */
+html[data-lss-theme] .navbar-default { background: var(--lsst-accent) !important; border-color: var(--lsst-border) !important; }
+html[data-lss-theme] .navbar-default .navbar-nav > li > a, html[data-lss-theme] .navbar-default .navbar-brand { color: var(--lsst-accent-text) !important; }
+html[data-lss-theme] .navbar-default .navbar-nav > .open > a, html[data-lss-theme] .navbar-default .navbar-nav > li > a:hover { background: var(--lsst-header) !important; }
+html[data-lss-theme] .navbar-default .navbar-nav > li[class*='_new'] > a, html[data-lss-theme] .navbar-toggle[class*='_new'] { background: var(--lsst-success) !important; }
+
+/* Panels / windows */
+html[data-lss-theme] #missions_outer, html[data-lss-theme] #buildings_outer, html[data-lss-theme] #chat_outer, html[data-lss-theme] #radio_outer,
+html[data-lss-theme] .panel, html[data-lss-theme] .panel-default, html[data-lss-theme] .panel-body,
+html[data-lss-theme] .modal-content, html[data-lss-theme] #lightbox_box,
+html[data-lss-theme] .leaflet-container, html[data-lss-theme] .leaflet-layer { background-color: var(--lsst-surface) !important; color: var(--lsst-text) !important; border-color: var(--lsst-border) !important; }
+html[data-lss-theme] .panel-heading, html[data-lss-theme] .panel-footer, html[data-lss-theme] .modal-header, html[data-lss-theme] .modal-footer { background: var(--lsst-header) !important; color: var(--lsst-text) !important; border-color: var(--lsst-border) !important; }
+html[data-lss-theme] .panel-body a, html[data-lss-theme] .panel-heading a { color: var(--lsst-text) !important; }
+html[data-lss-theme] #missions .panel-success .panel-heading, html[data-lss-theme] #missions .panel-success .panel-body { color: var(--lsst-on-status) !important; }
+html[data-lss-theme] .building_list_caption, html[data-lss-theme] .mission_patient, html[data-lss-theme] .well, html[data-lss-theme] .breadcrumb,
+html[data-lss-theme] .card .panel-body, html[data-lss-theme] .mission-filters-top .mission-filters { background: var(--lsst-surface-2) !important; color: var(--lsst-text) !important; border-color: var(--lsst-border) !important; }
+html[data-lss-theme] .mission_panel_red { border-left-color: var(--lsst-danger) !important; }
+html[data-lss-theme] .mission_panel_yellow { border-left-color: var(--lsst-warning) !important; }
+html[data-lss-theme] .mission_panel_green { border-left-color: var(--lsst-success) !important; }
+
+/* Tables */
+html[data-lss-theme] tr, html[data-lss-theme] .table-striped > tbody > tr:nth-of-type(even) { background-color: var(--lsst-surface) !important; color: var(--lsst-text); }
+html[data-lss-theme] .table-striped > tbody > tr:nth-of-type(odd) { background-color: var(--lsst-surface-2) !important; }
+html[data-lss-theme] .table > thead > tr > th, html[data-lss-theme] .table > tbody > tr > td, html[data-lss-theme] .table > tbody > tr > th { border-color: var(--lsst-border) !important; }
+html[data-lss-theme] tr a, html[data-lss-theme] dd a { color: var(--lsst-link) !important; }
+
+/* Tabs, dropdowns, pagination */
+html[data-lss-theme] .nav-tabs { border-color: var(--lsst-border) !important; }
+html[data-lss-theme] .nav-tabs > li > a { background: var(--lsst-surface-2) !important; color: var(--lsst-text) !important; border-color: var(--lsst-border) !important; }
+html[data-lss-theme] .nav-tabs > li.active > a { background: var(--lsst-header) !important; color: var(--lsst-accent-text) !important; }
+html[data-lss-theme] .dropdown-menu { background: var(--lsst-surface) !important; border-color: var(--lsst-border) !important; }
+html[data-lss-theme] .dropdown-menu > li > a, html[data-lss-theme] .dropdown-menu a { color: var(--lsst-text) !important; }
+html[data-lss-theme] .dropdown-menu > li > a:hover { background: var(--lsst-header) !important; }
+html[data-lss-theme] .pagination a, html[data-lss-theme] .pagination span { background: var(--lsst-surface-2) !important; color: var(--lsst-text) !important; border-color: var(--lsst-border) !important; }
+
+/* Forms */
+html[data-lss-theme] input:not([type='checkbox']):not([type='radio']), html[data-lss-theme] select, html[data-lss-theme] textarea,
+html[data-lss-theme] .form-control, html[data-lss-theme] .input-group-addon, html[data-lss-theme] .vehicle_search {
+  background-color: var(--lsst-input-bg) !important;
+  color: var(--lsst-input-text) !important;
+  border-color: var(--lsst-border) !important;
+}
+
+/* Buttons: flat colors instead of the harsh gradients */
+html[data-lss-theme] .btn { background-image: none !important; text-shadow: none !important; }
+html[data-lss-theme] .btn-default { background-color: var(--lsst-surface-2) !important; color: var(--lsst-text) !important; border-color: var(--lsst-border) !important; }
+html[data-lss-theme] .btn-default:hover { background-color: var(--lsst-header) !important; }
+html[data-lss-theme] .btn-primary { background-color: var(--lsst-primary) !important; border-color: var(--lsst-primary) !important; color: var(--lsst-on-status) !important; }
+html[data-lss-theme] .btn-success { background-color: var(--lsst-success) !important; border-color: var(--lsst-success) !important; color: var(--lsst-on-status) !important; }
+html[data-lss-theme] .btn-warning { background-color: var(--lsst-warning) !important; border-color: var(--lsst-warning) !important; color: var(--lsst-on-status) !important; }
+html[data-lss-theme] .btn-danger { background-color: var(--lsst-danger) !important; border-color: var(--lsst-danger) !important; color: var(--lsst-on-status) !important; }
+html[data-lss-theme] .btn-info { background-color: var(--lsst-info) !important; border-color: var(--lsst-info) !important; color: var(--lsst-on-status) !important; }
+html[data-lss-theme] .btn:hover { filter: brightness(1.12); }
+html[data-lss-theme] .label-default { background-color: var(--lsst-header) !important; color: var(--lsst-text) !important; }
+
+/* Alerts */
+html[data-lss-theme] .alert { background-image: none !important; color: var(--lsst-on-status) !important; }
+html[data-lss-theme] .alert-success { background-color: var(--lsst-success) !important; border-color: var(--lsst-success) !important; }
+html[data-lss-theme] .alert-info { background-color: var(--lsst-info) !important; border-color: var(--lsst-info) !important; }
+html[data-lss-theme] .alert-warning { background-color: var(--lsst-warning) !important; border-color: var(--lsst-warning) !important; }
+html[data-lss-theme] .alert-danger { background-color: var(--lsst-danger) !important; border-color: var(--lsst-danger) !important; }
+html[data-lss-theme] .alert a { color: var(--lsst-on-status) !important; }
+
+/* Progress bars */
+html[data-lss-theme] .progress { background-color: var(--lsst-surface-2) !important; box-shadow: none !important; }
+html[data-lss-theme] .progress-bar-danger { background-color: var(--lsst-danger) !important; }
+html[data-lss-theme] .progress-bar-warning { background-color: var(--lsst-warning) !important; }
+html[data-lss-theme] .progress-bar-success { background-color: var(--lsst-success) !important; }
+html[data-lss-theme] .progress-bar-info { background-color: var(--lsst-info) !important; }
+
+/* Map: dim tiles a little */
+html[data-lss-theme] .leaflet-tile { filter: var(--lsst-map-filter); opacity: 1 !important; }

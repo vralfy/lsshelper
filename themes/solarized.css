@@ -1,0 +1,22 @@
+/* LSS Helper theme: Solarized Dark - overrides the --lsst-* palette from lsshelper.css */
+html[data-lss-theme='solarized'] {
+  --lsst-bg: #002b36;
+  --lsst-surface: #073642;
+  --lsst-surface-2: #0a404e;
+  --lsst-header: #0d4a59;
+  --lsst-border: #13505f;
+  --lsst-text: #a7b5b7;
+  --lsst-text-muted: #6f8589;
+  --lsst-link: #57a6d9;
+  --lsst-accent: #073642;
+  --lsst-accent-text: #eee8d5;
+  --lsst-input-bg: #0a404e;
+  --lsst-input-text: #eee8d5;
+  --lsst-primary: #268bd2;
+  --lsst-success: #6f8a12;
+  --lsst-warning: #b58900;
+  --lsst-danger: #c0392f;
+  --lsst-info: #2aa198;
+  --lsst-on-status: #fdf6e3;
+  --lsst-map-filter: brightness(0.75) sepia(0.15) saturate(0.85);
+}

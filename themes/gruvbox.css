@@ -1,0 +1,22 @@
+/* LSS Helper theme: Gruvbox - overrides the --lsst-* palette from lsshelper.css */
+html[data-lss-theme='gruvbox'] {
+  --lsst-bg: #282828;
+  --lsst-surface: #32302f;
+  --lsst-surface-2: #3c3836;
+  --lsst-header: #45403d;
+  --lsst-border: #504945;
+  --lsst-text: #ddc7a1;
+  --lsst-text-muted: #a89984;
+  --lsst-link: #83a598;
+  --lsst-accent: #3c3836;
+  --lsst-accent-text: #ebdbb2;
+  --lsst-input-bg: #3c3836;
+  --lsst-input-text: #ebdbb2;
+  --lsst-primary: #458588;
+  --lsst-success: #79740e;
+  --lsst-warning: #b57614;
+  --lsst-danger: #9e4a3f;
+  --lsst-info: #427b58;
+  --lsst-on-status: #fbf1c7;
+  --lsst-map-filter: brightness(0.8) sepia(0.2) saturate(0.85);
+}

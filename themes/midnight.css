@@ -1,0 +1,22 @@
+/* LSS Helper theme: Midnight - overrides the --lsst-* palette from lsshelper.css */
+html[data-lss-theme='midnight'] {
+  --lsst-bg: #15181e;
+  --lsst-surface: #1d2129;
+  --lsst-surface-2: #252a34;
+  --lsst-header: #2b313c;
+  --lsst-border: #353c48;
+  --lsst-text: #c9ced6;
+  --lsst-text-muted: #8a93a2;
+  --lsst-link: #7fb0e8;
+  --lsst-accent: #2b313c;
+  --lsst-accent-text: #e3e7ee;
+  --lsst-input-bg: #252a34;
+  --lsst-input-text: #d6dbe3;
+  --lsst-primary: #3d6fa8;
+  --lsst-success: #3f8a5a;
+  --lsst-warning: #b08a2e;
+  --lsst-danger: #a8473f;
+  --lsst-info: #3a8597;
+  --lsst-on-status: #f2f4f7;
+  --lsst-map-filter: brightness(0.75) contrast(0.95) saturate(0.85);
+}

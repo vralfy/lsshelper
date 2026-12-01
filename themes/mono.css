@@ -1,0 +1,22 @@
+/* LSS Helper theme: Monochrom (matt) - overrides the --lsst-* palette from lsshelper.css */
+html[data-lss-theme='mono'] {
+  --lsst-bg: #141414;
+  --lsst-surface: #1c1c1c;
+  --lsst-surface-2: #242424;
+  --lsst-header: #2c2c2c;
+  --lsst-border: #333333;
+  --lsst-text: #b8b8b8;
+  --lsst-text-muted: #7a7a7a;
+  --lsst-link: #d0d0d0;
+  --lsst-accent: #1c1c1c;
+  --lsst-accent-text: #c4c4c4;
+  --lsst-input-bg: #242424;
+  --lsst-input-text: #c4c4c4;
+  --lsst-primary: #4a4a4a;
+  --lsst-success: #4b524d;
+  --lsst-warning: #5a574c;
+  --lsst-danger: #5c4b4b;
+  --lsst-info: #484d52;
+  --lsst-on-status: #d6d6d6;
+  --lsst-map-filter: grayscale(1) brightness(0.7) contrast(0.9);
+}

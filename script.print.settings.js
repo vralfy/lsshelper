@@ -235,6 +235,10 @@ document.lss_helper.printSettings = () => {
   document.lss_helper.printSettingsButton('ui_buildings');
   document.lss_helper.printSettingsButton('ui_chat');
   document.lss_helper.printSettingsButton('ui_radio');
+  // script.theme.js is loaded asynchronously, options are only rendered once it is available
+  if (document.lss_helper.themes) {
+    document.lss_helper.printSettingsSelect('theme', null, null, document.lss_helper.themes);
+  }
 
   document.lss_helper.printSettingsDivider('Other');
   document.lss_helper.printSettingsButton('scrollVehicles');

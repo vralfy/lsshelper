@@ -19,6 +19,7 @@ document.lss_helper.fetchRemoteFile('script.lists.js');
 document.lss_helper.fetchRemoteFile('script.log.js');
 document.lss_helper.fetchRemoteFile('script.scene.js');
 document.lss_helper.fetchRemoteFile('script.styles.js');
+document.lss_helper.fetchRemoteFile('script.theme.js');
 document.lss_helper.fetchRemoteFile('script.translate.js');
 
 document.lss_helper.fetchRemoteFile('script.education.js');

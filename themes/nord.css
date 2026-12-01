@@ -1,0 +1,22 @@
+/* LSS Helper theme: Nord - overrides the --lsst-* palette from lsshelper.css */
+html[data-lss-theme='nord'] {
+  --lsst-bg: #2e3440;
+  --lsst-surface: #3b4252;
+  --lsst-surface-2: #434c5e;
+  --lsst-header: #4c566a;
+  --lsst-border: #4c566a;
+  --lsst-text: #e5e9f0;
+  --lsst-text-muted: #a3acbd;
+  --lsst-link: #88c0d0;
+  --lsst-accent: #434c5e;
+  --lsst-accent-text: #eceff4;
+  --lsst-input-bg: #434c5e;
+  --lsst-input-text: #eceff4;
+  --lsst-primary: #5e81ac;
+  --lsst-success: #6e9a5c;
+  --lsst-warning: #c7a35c;
+  --lsst-danger: #bf616a;
+  --lsst-info: #6f9fb0;
+  --lsst-on-status: #2e3440;
+  --lsst-map-filter: brightness(0.8) saturate(0.8);
+}
