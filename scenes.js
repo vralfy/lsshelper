@@ -512,6 +512,7 @@ document.lss_helper.scenes = {
  579: { GWW: 1, ULF: 1, LF: 3, ELW: 2, GWM: 2, RW: 1, GWA: 1, GWG: 1, DEKONP: 1, POL: 4, RTW: 1 }, // Blausäureaustritt
  580: { POL: 6, GRUKW: 6, BEFKW: 2, RTW: 1 }, // Ausschreitungen durch alkoholisierte Menschengruppe
  581: { RTW: 1 }, // Sturzverletzung beim Schlittschuhlaufen
+ 582: { RTW: 1 }, // Sturzverletzung beim Schlittschuhlaufen
  583: { LF: 2, ELW: 1, POL: 2, RTW: 10 }, // Massenanfall durch Lebkuchenverzehr (klein)
  584: { LF: 3, RW: 1, ELW: 1, POL: 6, RTW: 35 }, // Massenanfall durch Lebkuchenverzehr (groß)
  585: { LF: 16, RW: 1, ELW: 3, ELW2: 1, GWM: 1, DEKONP: 1, POL: 14, RTW: 120 }, // Massenanfall durch Lebkuchenverzehr (riesig)
