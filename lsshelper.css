@@ -267,6 +267,20 @@
   --lsst-scrollbar: var(--lsst-header);
   --lsst-selection: color-mix(in srgb, var(--lsst-link) 35%, transparent);
   --lsst-fms-filter: none;
+
+  /* vehicle status (FMS) colors, derived from the palette, themes may set them explicitly */
+  --lsst-fms-text: var(--lsst-on-status);
+  --lsst-fms-1: color-mix(in srgb, var(--lsst-info) 50%, var(--lsst-primary)); /* einsatzbereit über Funk */
+  --lsst-fms-2: var(--lsst-success); /* auf Wache */
+  --lsst-fms-3: var(--lsst-warning); /* Einsatz übernommen / Anfahrt */
+  --lsst-fms-4: color-mix(in srgb, var(--lsst-warning) 45%, var(--lsst-danger)); /* am Einsatzort */
+  --lsst-fms-5: var(--lsst-danger); /* Sprechwunsch */
+  --lsst-fms-6: var(--lsst-surface-2); /* außer Dienst */
+  --lsst-fms-6-text: var(--lsst-text-muted);
+  --lsst-fms-7: color-mix(in srgb, var(--lsst-warning) 70%, var(--lsst-danger)); /* Patient aufgenommen */
+  --lsst-fms-8: color-mix(in srgb, var(--lsst-info) 60%, var(--lsst-success)); /* am Transportziel */
+  --lsst-fms-9: var(--lsst-fms-3);
+  --lsst-fms-5-animation: lsst-fms-blink 1s linear infinite;
 }
 
 /* Helper colors mapped onto the theme palette. Declared on body so the
@@ -370,12 +384,19 @@ html[data-lss-theme] .alert-warning { background-color: var(--lsst-warning) !imp
 html[data-lss-theme] .alert-danger { background-color: var(--lsst-danger) !important; border-color: var(--lsst-danger) !important; }
 html[data-lss-theme] .alert a { color: var(--lsst-on-status) !important; }
 
-/* Progress bars */
+/* Progress bars: the game uses background images (progressbar-*-background.png) and bootstrap gradients,
+   both would cover the theme color. Striped bars keep their stripes. */
 html[data-lss-theme] .progress { background-color: var(--lsst-surface-2) !important; box-shadow: none !important; }
+html[data-lss-theme] .progress-bar { background-color: var(--lsst-primary) !important; background-image: none !important; box-shadow: none !important; color: var(--lsst-on-status); }
 html[data-lss-theme] .progress-bar-danger { background-color: var(--lsst-danger) !important; }
 html[data-lss-theme] .progress-bar-warning { background-color: var(--lsst-warning) !important; }
 html[data-lss-theme] .progress-bar-success { background-color: var(--lsst-success) !important; }
 html[data-lss-theme] .progress-bar-info { background-color: var(--lsst-info) !important; }
+html[data-lss-theme] .progress-bar-missing { background-color: var(--lsst-surface-2) !important; color: var(--lsst-text-muted) !important; }
+html[data-lss-theme] :is(.progress-bar-striped, .progress-striped .progress-bar) {
+  background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent) !important;
+  background-size: 40px 40px;
+}
 
 /* Map: dim tiles a little */
 html[data-lss-theme] .leaflet-tile { filter: var(--lsst-map-filter); opacity: 1 !important; }
@@ -422,8 +443,22 @@ html[data-lss-theme] .label-success { background-color: var(--lsst-success) !imp
 html[data-lss-theme] .label-warning { background-color: var(--lsst-warning) !important; color: var(--lsst-on-status) !important; }
 html[data-lss-theme] .label-danger { background-color: var(--lsst-danger) !important; color: var(--lsst-on-status) !important; }
 html[data-lss-theme] .label-info { background-color: var(--lsst-info) !important; color: var(--lsst-on-status) !important; }
-/* FMS status colors keep their meaning, themes may only tone them down */
-html[data-lss-theme] .building_list_fms { filter: var(--lsst-fms-filter); }
+/* Vehicle status (FMS) colors: one variable per status, --lsst-fms-filter can tone them all down */
+html[data-lss-theme] .building_list_fms { filter: var(--lsst-fms-filter); color: var(--lsst-fms-text) !important; }
+html[data-lss-theme] .building_list_fms_1 { background-color: var(--lsst-fms-1) !important; }
+html[data-lss-theme] .building_list_fms_2 { background-color: var(--lsst-fms-2) !important; }
+html[data-lss-theme] .building_list_fms_3 { background-color: var(--lsst-fms-3) !important; }
+html[data-lss-theme] .building_list_fms_4 { background-color: var(--lsst-fms-4) !important; }
+html[data-lss-theme] .building_list_fms_5 { background-color: var(--lsst-fms-5) !important; background-image: none !important; animation: var(--lsst-fms-5-animation); }
+html[data-lss-theme] .building_list_fms_6 { background-color: var(--lsst-fms-6) !important; color: var(--lsst-fms-6-text) !important; }
+html[data-lss-theme] .building_list_fms_7 { background-color: var(--lsst-fms-7) !important; }
+html[data-lss-theme] .building_list_fms_8 { background-color: var(--lsst-fms-8) !important; }
+html[data-lss-theme] .building_list_fms_9 { background-color: var(--lsst-fms-9) !important; }
+/* replaces the blinking fms5_background.gif ("Sprechwunsch" has to stay noticeable) */
+@keyframes lsst-fms-blink {
+  0%, 49.9% { filter: var(--lsst-fms-filter); }
+  50%, 100% { filter: brightness(1.45); }
+}
 html[data-lss-theme] .dropdown-menu { border-radius: var(--lsst-radius-sm); box-shadow: var(--lsst-shadow) !important; backdrop-filter: var(--lsst-backdrop); }
 html[data-lss-theme] :is(.progress, .alert, .well, .nav-tabs > li > a, .pagination > li > a) { border-radius: var(--lsst-radius-sm); }
 html[data-lss-theme] :is(.leaflet-bar, .leaflet-control-layers) { border-radius: var(--lsst-radius-sm); box-shadow: var(--lsst-shadow-sm) !important; overflow: hidden; }

@@ -38,5 +38,16 @@ html[data-lss-theme='mono'] {
   --lsst-focus: 0 0 0 1px #9a9a9a;
   --lsst-scrollbar: #3a3a3a;
   --lsst-selection: rgba(255, 255, 255, 0.15);
-  --lsst-fms-filter: saturate(0.45) brightness(0.85);
+  /* vehicle status: matte, but still clearly distinguishable */
+  --lsst-fms-filter: none;
+  --lsst-fms-text: #141414;
+  --lsst-fms-1: #6f8aa8;
+  --lsst-fms-2: #6f9a78;
+  --lsst-fms-3: #b3a873;
+  --lsst-fms-4: #b3836c;
+  --lsst-fms-5: #b36262;
+  --lsst-fms-6: #2a2a2a;
+  --lsst-fms-6-text: #8a8a8a;
+  --lsst-fms-7: #b39066;
+  --lsst-fms-8: #7a8f9a;
 }
