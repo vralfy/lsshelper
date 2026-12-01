@@ -48,6 +48,16 @@ document.lss_helper.translationTable = {
   'ui_radio': 'Funk',
   'ui_layout': 'Flexibles Layout',
   'theme': 'Farbschema',
+  'mission_stuck': 'Festgefahrene Einsätze',
+  'autoAcceptInterval': 'Intervall (ms)',
+  'autoAcceptMaxAttended': 'Max. beaufsichtigte Einsätze',
+  'autoAcceptMaxDistance': 'Max. Entfernung (km)',
+  'autoAcceptMaxUnits': 'Max. Fahrzeuge',
+  'maxRTW': 'Max. RTW pro Einsatz',
+  'updateInterval': 'Update-Intervall (ms)',
+  'update_scenes': 'Skript-Update (ms, 0 = aus)',
+  'loglevel': 'Loglevel',
+  'scrollVehicles': 'Alle Fahrzeuge vorladen',
  },
 };
 

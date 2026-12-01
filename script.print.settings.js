@@ -53,6 +53,10 @@ document.lss_helper.printSettingsButton = (setting, caption, cls, container) => 
   };
   settingsContainer.appendChild(btn);
  }
+ if (btn.parentElement !== settingsContainer) {
+  // created by an older version / in another group: move it into the requested container
+  settingsContainer.appendChild(btn);
+ }
  btn.classList = cls + ' btn btn-xs ' + (document.lss_helper.getSetting(setting) ? 'btn-success' : 'btn-danger');
  btn.innerHTML = document.lss_helper.translate(caption);
  return btn;
@@ -90,6 +94,12 @@ document.lss_helper.printSettingsNumberInput = (setting, caption, cls, container
    document.lss_helper.renderHash = null;
   };
   container.appendChild(input);
+ }
+
+ if (input.parentElement.parentElement !== settingsContainer) {
+  // created by an older version / in another group: move it (with its caption) into the requested container
+  input.parentElement.classList = cls;
+  settingsContainer.appendChild(input.parentElement);
  }
 
  const v = document.lss_helper.getSetting(setting, '0');
@@ -141,12 +151,57 @@ document.lss_helper.printSettingsSelect = (setting, caption, cls, options, conta
   });
  }
 
+ if (input.parentElement.parentElement !== settingsContainer) {
+  // created by an older version / in another group: move it (with its caption) into the requested container
+  input.parentElement.classList = cls;
+  settingsContainer.appendChild(input.parentElement);
+ }
+
  const v = document.lss_helper.getSetting(setting, '0');
  if (input.value != v && input !== document.activeElement) {
   input.value = v;
  }
 
  return input;
+};
+
+// A card (same look as the layout box cards) inside a section grid. Returns the id of its field container,
+// which can be passed as `container` to printSettingsButton / printSettingsNumberInput / printSettingsSelect.
+document.lss_helper.printSettingsGroup = (section, key, title, fieldsClass) => {
+ const settingsContainer = document.getElementById('lss_helper_settings');
+ if (!settingsContainer) {
+  return 'lss_helper_settings';
+ }
+
+ const gridId = 'lss_helper_settings_cards_' + section;
+ let grid = document.getElementById(gridId);
+ if (!grid) {
+  grid = document.createElement('div');
+  grid.id = gridId;
+  grid.className = 'col-sm-12 lss_settings_cards';
+  settingsContainer.appendChild(grid);
+ }
+ // the cards of a section always follow its divider (also when the divider already existed from an older version)
+ const divider = document.getElementById('lss_helper_settings_divider_' + section);
+ if (divider && divider.nextElementSibling !== grid) {
+  divider.after(grid);
+ }
+
+ const id = 'lss_helper_settings_group_' + key;
+ if (!document.getElementById(id)) {
+  const card = document.createElement('div');
+  card.id = id;
+  card.className = 'lss_layout_card lss_settings_card';
+  card.innerHTML = '<div class="lss_layout_card_title"><span></span><small></small></div><div class="lss_settings_card_fields"></div>';
+  card.querySelector('span').textContent = document.lss_helper.translate(title);
+  const fields = card.querySelector('.lss_settings_card_fields');
+  fields.id = id + '_fields';
+  if (fieldsClass) {
+   fields.classList.add(fieldsClass);
+  }
+  grid.appendChild(card);
+ }
+ return id + '_fields';
 };
 
 document.lss_helper.printSettings = () => {
@@ -163,97 +218,131 @@ document.lss_helper.printSettings = () => {
   container.appendChild(settingsContainer);
  }
 
- document.lss_helper.printSettingsDivider('Vehicles');
- document.lss_helper.printSettingsButton('show_vehicle_available');
- document.lss_helper.printSettingsButton('show_vehicle_unavailable');
- document.lss_helper.printSettingsButton('show_vehicle_call');
- document.lss_helper.printSettingsButton('show_vehicle_summary');
- document.lss_helper.printSettingsButton('show_vehicle_missing');
+ const s = document.lss_helper;
+ const field = 'lss_settings_field';
+ const wide = 'lss_settings_field lss_settings_field_wide';
+ let group;
 
- document.lss_helper.printSettingsDivider('Missions');
- document.lss_helper.printSettingsButton('show_missions');
+ s.printSettingsDivider('Vehicles');
+ group = s.printSettingsGroup('Vehicles', 'vehicles_lists', 'Fahrzeuglisten');
+ ['show_vehicle_available', 'show_vehicle_unavailable', 'show_vehicle_call', 'show_vehicle_summary', 'show_vehicle_missing'].forEach((key) => s.printSettingsButton(key, null, field, group));
+
+ s.printSettingsDivider('Missions');
+ group = s.printSettingsGroup('Missions', 'missions_list', 'Liste');
+ s.printSettingsButton('show_missions', null, field, group);
+ s.printSettingsButton('mission_verband', null, field, group);
+ s.printSettingsButton('mission_stuck', null, field, group);
+ s.printSettingsSelect(
+  'mission_sort',
+  'Sortierung',
+  wide,
+  [
+   { value: 'none', label: 'Standard' },
+   { value: 'age', label: 'Alter' },
+   { value: 'creditRate', label: 'Credits/Fahrzeug' },
+   { value: 'credits', label: 'Credits' },
+   { value: 'maxDistance', label: 'Entfernung' },
+   { value: 'maxTime', label: 'Zeit' },
+   { value: 'patients', label: 'Patienten' },
+   { value: 'prisoners', label: 'Gefangene' },
+   { value: 'vehicles', label: 'Fahrzeuge' },
+   { value: 'missionId', label: 'Missions ID' },
+   { value: 'missionType', label: 'Missions Typ' },
+   { value: 'missionTitle', label: 'Missions Titel' },
+  ],
+  group,
+ );
+
+ // state | state with alert side by side
+ group = s.printSettingsGroup('Missions', 'missions_states', 'Status', 'lss_settings_card_fields_2');
  ['unattended', 'attended', 'finishing'].forEach((state) => {
-  document.lss_helper.printSettingsButton('show_mission_' + state);
-  document.lss_helper.printSettingsButton('show_mission_' + state + '_alert');
+  s.printSettingsButton('show_mission_' + state, null, field, group);
+  s.printSettingsButton('show_mission_' + state + '_alert', null, field, group);
  });
- document.lss_helper.printSettingsButton('show_mission_age');
- document.lss_helper.printSettingsButton('show_mission_credits');
- document.lss_helper.printSettingsButton('show_mission_credits_rate');
- document.lss_helper.printSettingsButton('show_mission_max_distance');
- document.lss_helper.printSettingsButton('show_mission_type');
- Object.keys(document.lss_helper.scenesDefault || {}).forEach((sceneKey) => {
-  document.lss_helper.printSettingsButton('show_mission_' + sceneKey, 'Szene ' + document.lss_helper.scenesDefault[sceneKey]);
- });
- document.lss_helper.printSettingsButton('mission_verband');
- document.lss_helper.printSettingsButton('mission_stuck');
- document.lss_helper.printSettingsSelect('mission_sort', 'Sortierung', null, [
-  { value: 'none', label: 'Standard' },
-  { value: 'age', label: 'Alter' },
-  { value: 'creditRate', label: 'Credits/Fahrzeug' },
-  { value: 'credits', label: 'Credits' },
-  { value: 'maxDistance', label: 'Entfernung' },
-  { value: 'maxTime', label: 'Zeit' },
-  { value: 'patients', label: 'Patienten' },
-  { value: 'prisoners', label: 'Gefangene' },
-  { value: 'vehicles', label: 'Fahrzeuge' },
-  { value: 'missionId', label: 'Missions ID' },
-  { value: 'missionType', label: 'Missions Typ' },
-  { value: 'missionTitle', label: 'Missions Titel' },
- ]);
 
- document.lss_helper.printSettingsDivider('AutoAccept');
- document.lss_helper.printSettingsButton('autoResendAll', null, 'col-sm-6');
- document.lss_helper.printSettingsButton('optimize_scene', null, 'col-sm-6');
+ group = s.printSettingsGroup('Missions', 'missions_details', 'Angezeigte Details');
+ ['show_mission_age', 'show_mission_credits', 'show_mission_credits_rate', 'show_mission_max_distance', 'show_mission_type'].forEach((key) => s.printSettingsButton(key, null, field, group));
 
- document.lss_helper.printSettingsButton('autoAccept', null, 'col-sm-3 col-md-3');
- document.lss_helper.printSettingsButton('autoResend', null, 'col-sm-3 col-md-3');
- document.lss_helper.printSettingsButton('autoPatient', null, 'col-sm-3 col-md-3');
- document.lss_helper.printSettingsButton('autoPrisoner', null, 'col-sm-3 col-md-3');
- document.lss_helper.printSettingsButton('autoPrisonerMission', null, 'col-sm-3 col-md-3');
- document.lss_helper.printSettingsButton('acceptSicherheitswache', null, 'col-sm-3 col-md-3');
- document.lss_helper.printSettingsButton('autoVerband', null, 'col-sm-3 col-md-3');
+ if (Object.keys(s.scenesDefault || {}).length) {
+  group = s.printSettingsGroup('Missions', 'missions_scenes', 'Szenen');
+  Object.keys(s.scenesDefault).forEach((sceneKey) => {
+   s.printSettingsButton('show_mission_' + sceneKey, 'Szene ' + s.scenesDefault[sceneKey], field, group);
+  });
+ }
 
- document.lss_helper.printSettingsNumberInput('autoAcceptInterval');
- document.lss_helper.printSettingsNumberInput('autoAcceptMaxAttended');
- document.lss_helper.printSettingsNumberInput('autoAcceptMaxDistance');
- document.lss_helper.printSettingsNumberInput('autoAcceptMaxUnits');
- document.lss_helper.printSettingsNumberInput('maxRTW');
+ s.printSettingsDivider('AutoAccept');
+ group = s.printSettingsGroup('AutoAccept', 'auto_accept', 'Einsätze annehmen');
+ s.printSettingsButton('autoAccept', null, field, group);
+ s.printSettingsButton('acceptSicherheitswache', null, field, group);
+ s.printSettingsButton('autoVerband', null, field, group);
+ s.printSettingsNumberInput('autoAcceptInterval', null, field, group);
+ s.printSettingsNumberInput('autoAcceptMaxAttended', null, field, group);
+ s.printSettingsNumberInput('autoAcceptMaxDistance', null, field, group);
+ s.printSettingsNumberInput('autoAcceptMaxUnits', null, field, group);
 
- document.lss_helper.printSettingsDivider('General');
- document.lss_helper.printSettingsNumberInput('loglevel');
- document.lss_helper.printSettingsNumberInput('updateInterval');
- document.lss_helper.printSettingsNumberInput('update_scenes');
+ group = s.printSettingsGroup('AutoAccept', 'auto_resend', 'Nachalarmieren');
+ s.printSettingsButton('autoResend', null, field, group);
+ s.printSettingsButton('autoResendAll', null, field, group);
+ s.printSettingsButton('optimize_scene', null, field, group);
 
- document.lss_helper.printSettingsSelect('channel', 'Version', null, [
-  { value: 'master', label: 'Stabil' },
-  { value: 'dev', label: 'Instabil' },
- ]);
+ group = s.printSettingsGroup('AutoAccept', 'auto_transport', 'Patienten & Gefangene');
+ s.printSettingsButton('autoPatient', null, field, group);
+ s.printSettingsButton('autoPrisoner', null, field, group);
+ s.printSettingsButton('autoPrisonerMission', null, field, group);
+ s.printSettingsNumberInput('maxRTW', null, field, group);
 
- document.lss_helper.printSettingsDivider('UI Elements');
- document.lss_helper.printSettingsButton('ui_map');
- document.lss_helper.printSettingsButton('ui_missions');
- document.lss_helper.printSettingsButton('ui_buildings');
- document.lss_helper.printSettingsButton('ui_chat');
- document.lss_helper.printSettingsButton('ui_radio');
+ s.printSettingsDivider('General');
+ group = s.printSettingsGroup('General', 'general_update', 'Aktualisierung');
+ s.printSettingsNumberInput('updateInterval', null, field, group);
+ s.printSettingsNumberInput('update_scenes', null, field, group);
+ s.printSettingsSelect(
+  'channel',
+  'Version',
+  field,
+  [
+   { value: 'master', label: 'Stabil' },
+   { value: 'dev', label: 'Instabil' },
+  ],
+  group,
+ );
+
+ group = s.printSettingsGroup('General', 'general_debug', 'Diagnose');
+ s.printSettingsNumberInput('loglevel', null, field, group);
+
+ s.printSettingsDivider('UI Elements');
+ group = s.printSettingsGroup('UI Elements', 'ui_boxes', 'Sichtbare Boxen');
+ ['ui_map', 'ui_missions', 'ui_buildings', 'ui_chat', 'ui_radio'].forEach((key) => s.printSettingsButton(key, null, field, group));
+
+ group = s.printSettingsGroup('UI Elements', 'ui_look', 'Darstellung');
  // script.theme.js is loaded asynchronously, options are only rendered once it is available
- if (document.lss_helper.themes) {
-  document.lss_helper.printSettingsSelect('theme', null, null, document.lss_helper.themes);
+ if (s.themes) {
+  s.printSettingsSelect('theme', null, wide, s.themes, group);
  }
 
  // script.layout.js is loaded asynchronously
- if (document.lss_helper.printLayoutSettings) {
-  document.lss_helper.printLayoutSettings();
+ if (s.printLayoutSettings) {
+  s.printLayoutSettings();
  }
 
- document.lss_helper.printSettingsDivider('Other');
- document.lss_helper.printSettingsButton('scrollVehicles');
+ const otherDivider = s.printSettingsDivider('Other');
+ group = s.printSettingsGroup('Other', 'other', 'Sonstiges');
+ s.printSettingsButton('scrollVehicles', null, field, group);
 
  let hash = document.getElementById('lss_helper_settings_hash');
  if (!hash) {
   hash = document.createElement('div');
   hash.id = 'lss_helper_settings_hash';
-  hash.classList = 'col-sm-2';
-  settingsContainer.appendChild(hash);
+  hash.classList = wide + ' lss_settings_hash';
  }
- hash.innerHTML = document.lss_helper.helper.hash();
+ if (hash.parentElement?.id !== group) {
+  document.getElementById(group).appendChild(hash);
+ }
+ hash.innerHTML = s.helper.hash();
+
+ // sections of asynchronously loaded scripts (layout) are created later: keep "Other" at the end
+ const otherGrid = document.getElementById('lss_helper_settings_cards_Other');
+ if (otherGrid && settingsContainer.lastElementChild !== otherGrid) {
+  settingsContainer.appendChild(otherDivider);
+  settingsContainer.appendChild(otherGrid);
+ }
 };

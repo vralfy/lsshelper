@@ -171,13 +171,26 @@
   body.lss_layout:not(.bigMap) #lss_helper[data-lss-layout-item] > .panel > .panel-body { overflow-x: auto; }
 }
 
-/* Layout settings: one card per box (script.layout.js) */
-#lss_helper_layout_boxes {
+/* Settings cards: grouped settings (printSettingsGroup) and one card per layout box (script.layout.js) */
+.lss_settings_cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 8px;
   margin: 4px 0 8px;
 }
+.lss_settings_card_fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(120px, 100%), 1fr));
+  gap: 4px 6px;
+  align-items: stretch;
+}
+.lss_settings_card_fields_2 { grid-template-columns: 1fr 1fr; }
+.lss_settings_field_wide { grid-column: 1 / -1; }
+.lss_settings_card_fields > .btn { display: flex; align-items: center; justify-content: center; min-height: 24px; white-space: normal; line-height: 1.2; padding: 2px 4px; }
+/* number inputs / selects: caption above the input (printSettingsNumberInput / printSettingsSelect) */
+.lss_settings_card_fields > div.lss_settings_field:not(.btn) { justify-content: flex-end; font-size: 11px; opacity: 0.95; min-width: 0; }
+.lss_settings_card_fields > div.lss_settings_field:not(.btn) :is(input, select) { width: 100%; min-width: 0; font-size: 12px; margin-top: 2px; }
+.lss_settings_hash { font-size: 10px; opacity: 0.6; overflow-wrap: anywhere; }
 .lss_layout_card {
   border: 1px solid var(--lss-border-dark);
   border-radius: 6px;

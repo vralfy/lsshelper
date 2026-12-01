@@ -179,14 +179,23 @@ document.lss_helper.updateLayout = () => {
 document.lss_helper.printLayoutSettings = () => {
  const s = document.lss_helper;
  s.printSettingsDivider('Layout');
- s.printSettingsButton('ui_layout', null, 'col-sm-3');
- s.printSettingsNumberInput('layout_columns', 'Spalten (0 = automatisch)', 'col-sm-3');
- s.printSettingsNumberInput('layout_height', 'Boxhöhe in % des Bildschirms', 'col-sm-3');
- s.printSettingsSelect('layout_helper', 'LSS Helper Position', 'col-sm-3', [
-  { value: 'bottom', label: 'Eigene Reihe unten' },
-  { value: 'top', label: 'Eigene Reihe oben' },
-  { value: 'box', label: 'Als Box im Raster' },
- ]);
+ // printSettingsGroup is part of script.print.settings.js, fall back to the plain settings row for older versions
+ const group = s.printSettingsGroup ? s.printSettingsGroup('Layout', 'layout_general', 'Allgemein') : undefined;
+ const field = group ? 'lss_settings_field' : 'col-sm-3';
+ s.printSettingsButton('ui_layout', null, group ? 'lss_settings_field lss_settings_field_wide' : field, group);
+ s.printSettingsNumberInput('layout_columns', 'Spalten (0 = auto)', field, group);
+ s.printSettingsNumberInput('layout_height', 'Boxhöhe in %', field, group);
+ s.printSettingsSelect(
+  'layout_helper',
+  'LSS Helper Position',
+  group ? 'lss_settings_field lss_settings_field_wide' : field,
+  [
+   { value: 'bottom', label: 'Eigene Reihe unten' },
+   { value: 'top', label: 'Eigene Reihe oben' },
+   { value: 'box', label: 'Als Box im Raster' },
+  ],
+  group,
+ );
 
  document.lss_helper.printLayoutBoxSettings();
 };
@@ -198,11 +207,12 @@ document.lss_helper.printLayoutBoxSettings = () => {
  if (!settingsContainer) {
   return;
  }
- let cards = document.getElementById('lss_helper_layout_boxes');
+ // same grid as the general layout card (printSettingsGroup), so all layout cards sit side by side
+ let cards = document.getElementById('lss_helper_settings_cards_Layout') || document.getElementById('lss_helper_layout_boxes');
  if (!cards) {
   cards = document.createElement('div');
   cards.id = 'lss_helper_layout_boxes';
-  cards.classList = 'col-sm-12';
+  cards.classList = 'col-sm-12 lss_settings_cards';
   settingsContainer.appendChild(cards);
  }
 
