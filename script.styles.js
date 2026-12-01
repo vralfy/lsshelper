@@ -13,7 +13,8 @@ document.lss_helper.updateStyle = (repoUrl) => {
  const channel = document.lss_helper.getSetting('channel', '"master"');
  style.href = repo + '/' + channel + '/lsshelper.css';
 
- fetch(style.href)
+ // no-cache like fetchRemoteFile: otherwise the browser may combine new scripts with an outdated lsshelper.css
+ fetch(style.href, { method: 'GET', cache: 'no-cache' })
   .then((response) => response.text())
   .then((response) => {
    let style_inline = document.getElementById('lss_helper_style_inline');

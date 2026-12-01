@@ -271,8 +271,14 @@ document.lss_helper.printSettings = () => {
  }
 
  s.printSettingsDivider('AutoAccept');
- group = s.printSettingsGroup('AutoAccept', 'auto_accept', 'Einsätze annehmen');
+ // main switches of the automation first
+ group = s.printSettingsGroup('AutoAccept', 'auto_main', 'Automatik', 'lss_settings_card_fields_2');
  s.printSettingsButton('autoAccept', null, field, group);
+ s.printSettingsButton('autoResend', null, field, group);
+ s.printSettingsButton('autoPatient', null, field, group);
+ s.printSettingsButton('autoPrisoner', null, field, group);
+
+ group = s.printSettingsGroup('AutoAccept', 'auto_accept', 'Einsätze annehmen');
  s.printSettingsButton('acceptSicherheitswache', null, field, group);
  s.printSettingsButton('autoVerband', null, field, group);
  s.printSettingsNumberInput('autoAcceptInterval', null, field, group);
@@ -281,13 +287,10 @@ document.lss_helper.printSettings = () => {
  s.printSettingsNumberInput('autoAcceptMaxUnits', null, field, group);
 
  group = s.printSettingsGroup('AutoAccept', 'auto_resend', 'Nachalarmieren');
- s.printSettingsButton('autoResend', null, field, group);
  s.printSettingsButton('autoResendAll', null, field, group);
  s.printSettingsButton('optimize_scene', null, field, group);
 
  group = s.printSettingsGroup('AutoAccept', 'auto_transport', 'Patienten & Gefangene');
- s.printSettingsButton('autoPatient', null, field, group);
- s.printSettingsButton('autoPrisoner', null, field, group);
  s.printSettingsButton('autoPrisonerMission', null, field, group);
  s.printSettingsNumberInput('maxRTW', null, field, group);
 

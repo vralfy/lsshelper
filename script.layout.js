@@ -278,6 +278,9 @@ document.lss_helper.printLayoutBoxSettings = () => {
     fieldContainer.appendChild(label);
    });
    cards.appendChild(card);
+  } else if (card.parentElement !== cards) {
+   // created in another grid (older version / settings rendered before this script was loaded)
+   cards.appendChild(card);
   }
 
   // keep values in sync (other tab, defaults) unless the user is editing
