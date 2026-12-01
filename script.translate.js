@@ -46,6 +46,7 @@ document.lss_helper.translationTable = {
   'ui_buildings': 'Gebäude',
   'ui_chat': 'Chat',
   'ui_radio': 'Funk',
+  'ui_layout': 'Flexibles Layout',
   'theme': 'Farbschema',
  },
 };

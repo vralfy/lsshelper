@@ -240,6 +240,11 @@ document.lss_helper.printSettings = () => {
   document.lss_helper.printSettingsSelect('theme', null, null, document.lss_helper.themes);
  }
 
+ // script.layout.js is loaded asynchronously
+ if (document.lss_helper.printLayoutSettings) {
+  document.lss_helper.printLayoutSettings();
+ }
+
  document.lss_helper.printSettingsDivider('Other');
  document.lss_helper.printSettingsButton('scrollVehicles');
 

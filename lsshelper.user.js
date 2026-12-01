@@ -179,6 +179,81 @@
             return;
         }
         document.lss_helper.vehiclesFetchRunning = true;
+
+        // The game lazy loads the vehicles of a building when it scrolls into view:
+        // scroll handler -> buildingsVehicleLoadVisible() -> batchBuildingsVehicleLoad(ids), which fetches
+        // /buildings/vehiclesMap and renders the vehicles into the building list (where getVehiclesList reads them).
+        // Calling it directly for all not yet loaded buildings avoids scrolling (and the page jumping around).
+        // Not available with the virtual building list (betaOptions.buildings_vl), there we fall back to the old behavior.
+        if (typeof batchBuildingsVehicleLoad === 'function' && !(typeof betaOptions !== 'undefined' && betaOptions?.buildings_vl)) {
+            if (!document.querySelector('.building_list_vehicles')) {
+                // building list not rendered yet (async load), try again on the next update
+                document.lss_helper.vehiclesFetchRunning = false;
+                return;
+            }
+            const pending = Array.from(document.querySelectorAll('.building_list_vehicles[data-vehicles-loaded="0"]'));
+            const buildingIds = pending.map((el) => {
+                // same flag the game sets, so its own scroll handler does not load them a second time
+                el.setAttribute('data-vehicles-loaded', '1');
+                return parseInt(el.getAttribute('data-building_id'));
+            });
+            const batchSize = 50;
+            const batches = [];
+            for (let i = 0; i < buildingIds.length; i += batchSize) {
+                batches.push(buildingIds.slice(i, i + batchSize));
+            }
+            document.lss_helper.info('Load vehicles of', buildingIds.length, 'buildings in', batches.length, 'batches');
+
+            const progress = { total: buildingIds.length, done: 0, failed: 0, lastProgress: Date.now() };
+            const open = new Map(batches.map((ids) => [String(ids[0]), ids.length]));
+            let watchdog = null;
+            const finish = () => {
+                $(document).off('ajaxComplete', onComplete);
+                clearInterval(watchdog);
+                document.lss_helper.vehiclesFetched = true;
+                document.lss_helper.vehiclesFetchRunning = false;
+                document.lss_helper.printVehicleLoadProgress(progress, true);
+            };
+            // batchBuildingsVehicleLoad has no callback, but it uses $.post which triggers jQuery's global ajaxComplete.
+            // Our batches are recognized by their first building id (fires after the game rendered the vehicles).
+            const onComplete = (_event, xhr, settings) => {
+                if (!settings?.url?.includes('/buildings/vehiclesMap') || typeof settings.data !== 'string') {
+                    return;
+                }
+                const key = new URLSearchParams(settings.data).getAll('building_ids[]')[0];
+                if (!open.has(key)) {
+                    return;
+                }
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    progress.done += open.get(key);
+                } else {
+                    progress.failed += open.get(key);
+                }
+                open.delete(key);
+                progress.lastProgress = Date.now();
+                document.lss_helper.printVehicleLoadProgress(progress);
+                if (open.size === 0) {
+                    finish();
+                }
+            };
+
+            if (batches.length === 0) {
+                finish();
+                return;
+            }
+            $(document).on('ajaxComplete', onComplete);
+            document.lss_helper.printVehicleLoadProgress(progress);
+            batches.forEach((ids, idx) => setTimeout(() => batchBuildingsVehicleLoad(ids), idx * 500));
+            // don't block the helper forever if a request gets lost
+            watchdog = setInterval(() => {
+                if (Date.now() - progress.lastProgress > 30000 + batches.length * 500) {
+                    document.lss_helper.warn('Vehicle loading timed out', open.size, 'batches missing');
+                    finish();
+                }
+            }, 1000);
+            return;
+        }
+
         if (document.lss_helper.getSetting('scrollVehicles', 'true')) {
             const vehicleListElement = document.getElementById('building_panel_body');
             vehicleListElement.scrollTo(0, 0);
@@ -225,6 +300,41 @@
     document.lss_helper.getMissionsList = () => {
         return [];
     }
+
+    // Progress bar overlaid on the bottom edge of the buildings window heading while loadVehiclesMap is running.
+    // Absolutely positioned (no layout shift) and click-through (pointer-events: none).
+    document.lss_helper.printVehicleLoadProgress = (progress, finished) => {
+        let container = document.getElementById('lss_helper_vehicle_progress');
+        if (!container) {
+            const heading = document.getElementById('building_panel_heading');
+            if (!heading) {
+                return;
+            }
+            if (getComputedStyle(heading).position === 'static') {
+                heading.style.position = 'relative';
+            }
+            container = document.createElement('div');
+            container.id = 'lss_helper_vehicle_progress';
+            container.style = 'position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; pointer-events: none; opacity: .9';
+            container.innerHTML = '<div class="progress" style="margin: 0; height: 14px; border-radius: 0; background: transparent">'
+                + '<div class="progress-bar progress-bar-info progress-bar-striped active" role="progressbar" style="min-width: 2em; width: 0%; transition: width .3s; font-size: 10px; line-height: 14px; white-space: nowrap; overflow: visible"></div>'
+                + '</div>';
+            heading.appendChild(container);
+        }
+        clearTimeout(document.lss_helper.vehicleProgressTimeout);
+
+        const handled = progress.done + progress.failed;
+        const percent = progress.total ? Math.round((handled / progress.total) * 100) : 100;
+        const bar = container.querySelector('.progress-bar');
+        bar.style.width = percent + '%';
+        bar.textContent = 'Fahrzeuge: ' + handled + '/' + progress.total + ' Wachen' + (progress.failed ? ' (' + progress.failed + ' Fehler)' : '');
+
+        if (finished) {
+            bar.classList.remove('active', 'progress-bar-striped', 'progress-bar-info');
+            bar.classList.add(progress.failed || handled < progress.total ? 'progress-bar-warning' : 'progress-bar-success');
+            document.lss_helper.vehicleProgressTimeout = setTimeout(() => container.remove(), 3000);
+        }
+    };
 
     document.lss_helper.updateLists = (timeout) => {
         if (timeout && timeout > 0) {
