@@ -1,12 +1,22 @@
+// Scene view of the selected mission, shown at the top of the mission list box (script.print.missions.js),
+// so it stays visible while the list below scrolls.
 document.lss_helper.printScene = (missionId) => {
+  // script.container.js is loaded asynchronously
+  const box = document.lss_helper.getBoxContainer ? document.lss_helper.getBoxContainer('lss_helper_missionlist', 'Einsatzliste') : null;
+  if (!box) {
+    document.lss_helper.renderHash = null;
+    return;
+  }
   let sceneContainer = document.getElementById('lss_helper_scene');
   if (!sceneContainer) {
     sceneContainer = document.createElement("div");
     sceneContainer.id = 'lss_helper_scene';
-    sceneContainer.classList = 'col-sm-12 container-fluid';
-
-    const main = document.lss_helper.getHelperContainer();
-    main.appendChild(sceneContainer);
+    sceneContainer.classList = 'container-fluid';
+  }
+  // created by an older version (or the fallback in lsshelper.user.js) inside the helper box: move it
+  if (sceneContainer.parentElement !== box || box.firstElementChild !== sceneContainer) {
+    sceneContainer.classList = 'container-fluid';
+    box.prepend(sceneContainer);
   }
   missionId = missionId || document.lss_helper.missionDetails;
   const mission = document.lss_helper.missions.find((m) => m.data.id === missionId);

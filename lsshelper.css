@@ -56,6 +56,7 @@
 #lss_helper_missionlist_container #lss_helper_missions { margin: 0; padding: 0; list-style: none; border: 2px solid #0000; }
 #lss_helper_missionlist_container.sendVehicles #lss_helper_missions { border: 2px solid var(--lss-sending); }
 #lss_helper_missionlist_container.sendVehicles #lss_helper_missions .sendVehicles { display: none }
+#lss_helper_missionlist_container > #lss_helper_scene { margin-bottom: 6px; }
 
 .lss_available, .lss_in_motion, .lss_unavailable {background: var(--lss-vehicle-bg);font-size:18px;padding:0 2px}
 .lss_available { color: var(--lss-available); }
