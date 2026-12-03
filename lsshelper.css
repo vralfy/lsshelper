@@ -88,6 +88,7 @@
 .lss_education_table .lss_education_ok > td:nth-child(n + 2) { color: var(--lss-available); }
 .lss_education_table .lss_education_missing > td:nth-child(n + 2) { color: var(--lss-unavailable); font-weight: bold; }
 .lss_education_table .lss_education_error > td:nth-child(n + 2) { color: var(--lss-in-motion); font-style: italic; }
+.lss_education_table .lss_education_optional > td:nth-child(n + 2) { opacity: 0.6; }
 
 .state_finishing { color: var(--lss-state-text); background: var(--lss-finishing) }
 .state_finishing:hover { color: var(--lss-state-text); background: var(--lss-finishing-hover) }

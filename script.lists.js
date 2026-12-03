@@ -25,7 +25,12 @@ document.lss_helper.getBuildingsList = () => {
       const markerImage = Array.from(building.getElementsByClassName('building_marker_image'))[0];
       const position = Array.from(building.getElementsByClassName('map_position_mover'))[0];
       const links = Array.from(building.getElementsByTagName('a')).map(l => l.cloneNode(true));
-      const id = links[0].id.replace(/.*_/, '');
+      // numeric building id: from the first link id ("..._<id>"), otherwise from the li id or a /buildings/<id> link
+      const id = [
+        links[0]?.id?.replace(/.*_/, ''),
+        building.id?.match(/(\d+)$/)?.[1],
+        ...links.map((l) => (l.getAttribute('href') ?? '').match(/\/buildings\/(\d+)/)?.[1]),
+      ].find((v) => /^\d+$/.test(v ?? '')) ?? '';
       const leitstelleId = building.attributes.leitstelle_building_id.value.trim();
       const marker = {
         ...building_markers.filter(b => b.building_id === parseInt(id)).pop(),

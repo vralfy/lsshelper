@@ -152,9 +152,15 @@ document.lss_helper.education.checkOne = (school, task) => {
   inProgress: 0,
   done: 0,
   total: 0,
-  ok: true,
+  // 'ok' | 'missing' (less than required) | 'optional' (nothing required) | 'error' (request failed)
+  status: 'ok',
   error: null,
  };
+ if (!/^\d+$/.test(String(task.building.id ?? ''))) {
+  result.status = 'error';
+  result.error = 'keine Gebäude-ID';
+  return Promise.resolve(result);
+ }
  document.lss_helper.debug('Checking education', url);
  return fetch(url, { method: 'GET', cache: 'no-cache' })
   .then((r) => {
@@ -169,14 +175,14 @@ document.lss_helper.education.checkOne = (school, task) => {
    result.inProgress = inProgress ? parseInt(inProgress[1], 10) : 0;
    result.done = done ? parseInt(done[1], 10) : 0;
    result.total = result.inProgress + result.done;
-   result.ok = (result.required ?? 0) <= result.total;
-   const lg = result.ok ? document.lss_helper.debug : document.lss_helper.warn;
+   result.status = !result.required ? 'optional' : result.total < result.required ? 'missing' : 'ok';
+   const lg = result.status === 'missing' ? document.lss_helper.warn : document.lss_helper.debug;
    lg('Checked education', school.name, task.building.name, result.name, 'in progress:', result.inProgress, 'done:', result.done, 'total:', result.total, 'required:', result.required ?? 'n/a');
    return result;
   })
   .catch((err) => {
    document.lss_helper.error('Education check failed', url, err);
-   result.ok = false;
+   result.status = 'error';
    result.error = String(err?.message ?? err);
    return result;
   });
@@ -189,7 +195,8 @@ document.lss_helper.education.run = async (schoolType, buildingTypes, educationI
   return edu.state;
  }
  const school = (document.lss_helper.buildings ?? []).find((b) => b.type === schoolType);
- const tasks = school ? edu.getTasks(schoolType, buildingTypes, educationIds) : [];
+ const schoolIdValid = /^\d+$/.test(String(school?.id ?? ''));
+ const tasks = school && schoolIdValid ? edu.getTasks(schoolType, buildingTypes, educationIds) : [];
  const state = {
   label: label || document.lss_helper.buildingTypes?.[schoolType] || 'Schule ' + schoolType,
   running: !!tasks.length,
@@ -197,7 +204,11 @@ document.lss_helper.education.run = async (schoolType, buildingTypes, educationI
   total: tasks.length,
   done: 0,
   results: [],
-  message: !school ? 'Keine Schule vom Typ "' + (document.lss_helper.buildingTypes?.[schoolType] ?? schoolType) + '" gefunden.' : !tasks.length ? 'Keine passenden Wachen gefunden.' : null,
+  message: !school
+   ? 'Keine Schule vom Typ "' + (document.lss_helper.buildingTypes?.[schoolType] ?? schoolType) + '" gefunden.'
+   : !schoolIdValid
+     ? 'Gebäude-ID der Schule "' + edu.decode(school.name) + '" nicht erkannt.'
+     : !tasks.length ? 'Keine passenden Wachen gefunden.' : null,
  };
  edu.state = state;
  edu.changed();
@@ -347,6 +358,7 @@ document.lss_helper.education.buildControls = (container) => {
  missing.onchange = () => {
   document.lss_helper.setSetting('education_missing_only', missing.checked ? 'true' : 'false');
   edu.changed();
+  edu.updateBox(); // right away, not with the next interval tick
  };
 
  container.querySelector('#lss_helper_education_run').onclick = () => edu.runPreset(select.value);
@@ -371,9 +383,22 @@ document.lss_helper.education.renderState = () => {
   return;
  }
 
- const missingCount = state.results.filter((r) => !r.ok).length;
+ const count = (status) => state.results.filter((r) => r.status === status).length;
+ const errors = state.results.filter((r) => r.status === 'error');
  const title = document.createElement('div');
- title.textContent = state.label + ': ' + (state.message ?? (state.running ? 'prüfe ' + state.done + '/' + state.total : state.cancelled ? 'abgebrochen nach ' + state.done + '/' + state.total : state.total + ' Prüfungen') + ', ' + missingCount + ' unvollständig');
+ title.textContent =
+  state.label +
+  ': ' +
+  (state.message ??
+   (state.running ? 'prüfe ' + state.done + '/' + state.total : state.cancelled ? 'abgebrochen nach ' + state.done + '/' + state.total : state.total + ' Prüfungen') +
+    ' – ' +
+    count('ok') +
+    ' erfüllt, ' +
+    count('missing') +
+    ' fehlend, ' +
+    count('optional') +
+    ' ohne Soll' +
+    (errors.length ? ', ' + errors.length + ' Fehler (' + errors[0].error + ')' : ''));
  status.appendChild(title);
  if (state.running) {
   const progress = document.createElement('div');
@@ -383,7 +408,8 @@ document.lss_helper.education.renderState = () => {
   status.appendChild(progress);
  }
 
- const rows = document.lss_helper.getSetting('education_missing_only') ? state.results.filter((r) => !r.ok) : state.results;
+ // "nur fehlende": less than required, plus failed requests (result unknown); educations without Soll are hidden
+ const rows = document.lss_helper.getSetting('education_missing_only') ? state.results.filter((r) => r.status === 'missing' || r.status === 'error') : state.results;
  if (!rows.length) {
   return;
  }
@@ -394,23 +420,34 @@ document.lss_helper.education.renderState = () => {
  let lastBuilding = null;
  rows.forEach((r) => {
   const tr = document.createElement('tr');
-  tr.className = r.error ? 'lss_education_error' : r.ok ? 'lss_education_ok' : 'lss_education_missing';
-  if (r.error) {
-   tr.title = r.error;
-  }
+  tr.className = 'lss_education_' + r.status;
 
+  // building name only on the first row of a building (name + id, so different buildings never merge)
   const building = document.createElement('td');
-  if (r.buildingId !== lastBuilding) {
-   const link = document.createElement('a');
-   link.href = '/buildings/' + r.buildingId;
-   link.className = 'lightbox-open';
-   link.textContent = r.buildingName;
-   building.appendChild(link);
-   lastBuilding = r.buildingId;
+  const buildingKey = r.buildingId + '|' + r.buildingName;
+  if (buildingKey !== lastBuilding) {
+   lastBuilding = buildingKey;
+   if (r.buildingId) {
+    // building details: in the game's lightbox if available, otherwise in a new tab
+    const link = document.createElement('a');
+    link.href = (document.lss_helper.url ?? '') + '/buildings/' + r.buildingId;
+    link.target = '_blank';
+    link.onclick = (e) => {
+     if (typeof window.lightboxOpen === 'function') {
+      e.preventDefault();
+      window.lightboxOpen(link.href);
+     }
+    };
+    link.textContent = r.buildingName;
+    building.appendChild(link);
+   } else {
+    building.textContent = r.buildingName;
+   }
   }
   tr.appendChild(building);
 
-  [r.name, r.error ? '–' : r.done, r.error ? '–' : r.inProgress, r.required ?? '–'].forEach((value) => {
+  const name = r.error ? r.name + ' (Fehler: ' + r.error + ')' : r.name;
+  [name, r.error ? '?' : r.done, r.error ? '?' : r.inProgress, r.required || '–'].forEach((value) => {
    const td = document.createElement('td');
    td.textContent = value;
    tr.appendChild(td);
