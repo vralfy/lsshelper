@@ -247,11 +247,7 @@ document.lss_helper.education.getPresets = () => {
  const types = document.lss_helper.buildingTypes ?? {};
  return Object.keys(edu.educations).map((school) => ({
   label: types[school] ?? 'Schule ' + school,
-  presets: [
-   { key: school, school, label: 'Alle Wachen' },
-   ...Object.keys(edu.educations[school]).map((bt) => ({ key: school + '_' + bt, school, buildings: [bt], label: types[bt] ?? 'Gebäudetyp ' + bt })),
-   ...edu.extraPresets.filter((p) => p.school === school),
-  ],
+  presets: [{ key: school, school, label: 'Alle Wachen' }, ...Object.keys(edu.educations[school]).map((bt) => ({ key: school + '_' + bt, school, buildings: [bt], label: types[bt] ?? 'Gebäudetyp ' + bt })), ...edu.extraPresets.filter((p) => p.school === school)],
  }));
 };
 
@@ -377,11 +373,7 @@ document.lss_helper.education.renderState = () => {
 
  const missingCount = state.results.filter((r) => !r.ok).length;
  const title = document.createElement('div');
- title.textContent =
-  state.label +
-  ': ' +
-  (state.message ??
-   (state.running ? 'prüfe ' + state.done + '/' + state.total : (state.cancelled ? 'abgebrochen nach ' + state.done + '/' + state.total : state.total + ' Prüfungen')) + ', ' + missingCount + ' unvollständig');
+ title.textContent = state.label + ': ' + (state.message ?? (state.running ? 'prüfe ' + state.done + '/' + state.total : state.cancelled ? 'abgebrochen nach ' + state.done + '/' + state.total : state.total + ' Prüfungen') + ', ' + missingCount + ' unvollständig');
  status.appendChild(title);
  if (state.running) {
   const progress = document.createElement('div');
