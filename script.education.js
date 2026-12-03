@@ -204,11 +204,7 @@ document.lss_helper.education.run = async (schoolType, buildingTypes, educationI
   total: tasks.length,
   done: 0,
   results: [],
-  message: !school
-   ? 'Keine Schule vom Typ "' + (document.lss_helper.buildingTypes?.[schoolType] ?? schoolType) + '" gefunden.'
-   : !schoolIdValid
-     ? 'Gebäude-ID der Schule "' + edu.decode(school.name) + '" nicht erkannt.'
-     : !tasks.length ? 'Keine passenden Wachen gefunden.' : null,
+  message: !school ? 'Keine Schule vom Typ "' + (document.lss_helper.buildingTypes?.[schoolType] ?? schoolType) + '" gefunden.' : !schoolIdValid ? 'Gebäude-ID der Schule "' + edu.decode(school.name) + '" nicht erkannt.' : !tasks.length ? 'Keine passenden Wachen gefunden.' : null,
  };
  edu.state = state;
  edu.changed();
