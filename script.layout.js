@@ -1,4 +1,5 @@
-// Configurable grid layout for the game boxes (map, missions, buildings, chat, radio) + LSS Helper.
+// Configurable grid layout for the game boxes (map, missions, buildings, chat, radio) + the own boxes
+// (LSS Helper, vehicle lists).
 // Loaded (and re-evaluated) via lsshelper.update.js, the CSS lives in lsshelper.css (body.lss_layout).
 // Data attributes / inline CSS variables are used instead of classes, because script.container.js
 // resets the classList of #lss_helper on every call.
@@ -10,15 +11,18 @@
 //   layout_helper            'bottom' | 'top' (own row below/above the boxes) or 'box' (placed freely in the grid)
 //   layout_<box>_order       position (lower = earlier)
 //   layout_<box>_span        'auto' | '1'..'4' | 'full' columns
-//   layout_<box>_rows        '1'..'3' rows, helper also 'auto' (height of its content, no inner scrolling)
+//   layout_<box>_rows        '1'..'3' rows, own boxes also 'auto' (height of their content, no inner scrolling)
 
+// own: box created by the helper (script.container.js), may use 'auto' height and gets the fixed height
+// + inner scrolling via [data-lss-layout-box]. New boxes are appended, so existing default orders stay the same.
 document.lss_helper.layoutBoxes = [
  { key: 'map', id: 'map_outer', label: 'Karte' },
  { key: 'missions', id: 'missions_outer', label: 'Einsätze' },
  { key: 'buildings', id: 'buildings_outer', label: 'Wachen' },
  { key: 'chat', id: 'chat_outer', label: 'Chat' },
  { key: 'radio', id: 'radio_outer', label: 'Funk' },
- { key: 'helper', id: 'lss_helper', label: 'LSS Helper' },
+ { key: 'helper', id: 'lss_helper', label: 'LSS Helper', own: true },
+ { key: 'vehicles', id: 'lss_helper_vehicles', label: 'Fahrzeuge', own: true },
 ];
 
 document.lss_helper.initLayoutSettings = () => {
@@ -74,8 +78,8 @@ document.lss_helper.calculateLayout = () => {
     ...box,
     order: parseInt(get('layout_' + box.key + '_order', '0')) || 0,
     span: String(get('layout_' + box.key + '_span', '"auto"')),
-    // helper only: height of its content instead of a fixed height with inner scrolling
-    autoHeight: box.key === 'helper' && rows === 'auto',
+    // own boxes only: height of their content instead of a fixed height with inner scrolling
+    autoHeight: !!box.own && rows === 'auto',
     rows: Math.min(3, Math.max(1, parseInt(rows) || 1)),
     // helper in its own row (top/bottom): not part of the column calculation
     fullRow: box.key === 'helper' && helperMode !== 'box',
@@ -157,8 +161,8 @@ document.lss_helper.updateLayout = () => {
    return;
   }
   el.setAttribute('data-lss-layout-item', box.key);
-  // fixed height + inner scrolling for the helper, unless its height is 'auto'
-  el.toggleAttribute('data-lss-layout-box', box.key === 'helper' && !item.autoHeight);
+  // fixed height + inner scrolling for the own boxes, unless their height is 'auto'
+  el.toggleAttribute('data-lss-layout-box', !!box.own && !item.autoHeight);
   el.style.setProperty('--lss-span', item.colSpan);
   el.style.setProperty('--lss-rows', item.autoHeight ? 1 : item.rows);
   el.style.setProperty('--lss-order', item.order);
@@ -258,7 +262,7 @@ document.lss_helper.printLayoutBoxSettings = () => {
     let input;
     if (field.options) {
      input = document.createElement('select');
-     const options = field.key === 'rows' && box.key === 'helper' ? [{ value: 'auto', label: 'Automatisch' }, ...field.options] : field.options;
+     const options = field.key === 'rows' && box.own ? [{ value: 'auto', label: 'Automatisch' }, ...field.options] : field.options;
      options.forEach((option) => {
       const opt = document.createElement('option');
       opt.value = option.value;

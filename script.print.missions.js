@@ -17,16 +17,13 @@ document.lss_helper.printMissions = () => {
  if (!missionsContainer) {
   missionsContainer = document.createElement('ul');
   missionsContainer.id = 'lss_helper_missions';
-  missionsContainer.classList = 'col-sm-12 col-md-6';
+  missionsContainer.classList = 'col-sm-12';
 
   const main = document.lss_helper.getHelperContainer();
   main.appendChild(missionsContainer);
  }
 
  const settings = {
-  show_vehicle_available: document.lss_helper.getSetting('show_vehicle_available'),
-  show_vehicle_unavailable: document.lss_helper.getSetting('show_vehicle_unavailable'),
-  show_vehicle_summary: document.lss_helper.getSetting('show_vehicle_summary'),
   show_missions: document.lss_helper.getSetting('show_missions'),
   show_mission_type: document.lss_helper.getSetting('show_mission_type'),
   show_mission_lf1: document.lss_helper.getSetting('show_mission_lf1'),
@@ -44,21 +41,8 @@ document.lss_helper.printMissions = () => {
   show_mission_finishing_alert: document.lss_helper.getSetting('show_mission_finishing_alert', 'false'),
  };
 
- let colsSM = 0;
- colsSM += settings.show_vehicle_available ? 6 : 0;
- colsSM += settings.show_vehicle_unavailable ? 6 : 0;
- colsSM += settings.show_vehicle_summary ? 6 : 0;
- colsSM = Math.max(6, 12 - (colsSM % 12));
- colsSM = 12;
-
- let colsMD = 0;
- colsMD += settings.show_vehicle_available ? 3 : 0;
- colsMD += settings.show_vehicle_unavailable ? 3 : 0;
- colsMD += settings.show_vehicle_summary ? 4 : 0;
- colsMD = 12 - (colsMD % 12);
- colsMD = colsMD < 6 ? 12 : colsMD;
-
- missionsContainer.classList = 'col-sm-' + colsSM + ' col-md-' + colsMD;
+ // the vehicle lists have their own box (script.print.vehicles.js), the missions use the full helper width
+ missionsContainer.classList = 'col-sm-12';
  missionsContainer.innerHTML = '';
  missionsContainer.style = settings.show_missions ? '' : 'display:none';
 

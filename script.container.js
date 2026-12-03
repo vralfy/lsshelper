@@ -36,3 +36,44 @@ document.lss_helper.getHelperContainer = () => {
     }
     return innerContainer;
 };
+
+// Own panel box next to the game boxes (map, missions, ...) and the helper box, e.g. the vehicle lists.
+// Placed by script.layout.js (add the outer id to layoutBoxes); without the layout it floats like the helper box.
+// Returns the inner content element (<id>_container) or null if the game page is not ready yet.
+document.lss_helper.getBoxContainer = (id, title, cls) => {
+ let inner = document.getElementById(id + '_container');
+ if (inner) {
+  return inner;
+ }
+
+ let box = document.getElementById(id);
+ if (!box) {
+  const anchor = document.getElementById('lss_helper') || document.getElementById('buildings_outer');
+  if (!anchor) {
+   return null;
+  }
+  box = document.createElement('div');
+  box.id = id;
+  box.className = cls || 'col-sm-12 col-md-4 overview_outer bigMapWindow';
+  anchor.insertAdjacentElement('afterend', box);
+ }
+
+ const panel = document.createElement('div');
+ panel.className = 'panel panel-default';
+ box.append(panel);
+
+ const heading = document.createElement('div');
+ heading.className = 'panel-heading big_map_window_head';
+ heading.textContent = title;
+ panel.append(heading);
+
+ const body = document.createElement('div');
+ body.className = 'panel-body';
+ panel.append(body);
+
+ inner = document.createElement('div');
+ inner.id = id + '_container';
+ inner.className = 'lss_box_container';
+ body.append(inner);
+ return inner;
+};

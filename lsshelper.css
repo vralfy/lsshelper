@@ -63,6 +63,18 @@
 .lss_unavailable { color: var(--lss-unavailable); }
 .lss_call { color: var(--lss-call); }
 
+/* Vehicle box (script.print.vehicles.js): the lists sit side by side as far as the box width allows, */
+/* so the box works as narrow single column as well as full width row.                               */
+#lss_helper_vehicles_container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 0 12px;
+  align-items: start;
+}
+#lss_helper_vehicles_container > .lss_vehicle_list { min-width: 0; margin: 0 0 8px; padding-left: 0; list-style: none; }
+#lss_helper_vehicles_container > .lss_vehicle_list:empty { display: none; }
+#lss_helper_vehicles_container > #lss_helper_vehicle_call { grid-column: 1 / -1; }
+
 .state_finishing { color: var(--lss-state-text); background: var(--lss-finishing) }
 .state_finishing:hover { color: var(--lss-state-text); background: var(--lss-finishing-hover) }
 .state_unattended { color: var(--lss-state-text); background: var(--lss-unattended) }
@@ -152,14 +164,14 @@
   body.lss_layout:not(.bigMap) [data-lss-layout-item] #missions { height: var(--lss-item-height); }
   body.lss_layout:not(.bigMap) [data-lss-layout-item] #missions-panel-body { flex: 1 1 auto; min-height: 0; }
   body.lss_layout:not(.bigMap) [data-lss-layout-item] .panel:has(> #building_panel_body, > #chat_panel_body, > #radio_panel_body),
-  body.lss_layout:not(.bigMap) #lss_helper[data-lss-layout-box] > .panel {
+  body.lss_layout:not(.bigMap) :is(#lss_helper, #lss_helper_vehicles)[data-lss-layout-box] > .panel {
     height: var(--lss-item-height);
     display: flex;
     flex-direction: column;
     margin-bottom: 0;
   }
   body.lss_layout:not(.bigMap) [data-lss-layout-item] :is(#building_panel_body, #chat_panel_body, #radio_panel_body),
-  body.lss_layout:not(.bigMap) #lss_helper[data-lss-layout-box] > .panel > .panel-body {
+  body.lss_layout:not(.bigMap) :is(#lss_helper, #lss_helper_vehicles)[data-lss-layout-box] > .panel > .panel-body {
     flex: 1 1 auto;
     min-height: 0;
     height: auto !important;
@@ -168,7 +180,7 @@
     padding-bottom: 15px !important;
   }
   /* narrow helper: long mission names must not widen the whole page (scroll inside the helper instead) */
-  body.lss_layout:not(.bigMap) #lss_helper[data-lss-layout-item] > .panel > .panel-body { overflow-x: auto; }
+  body.lss_layout:not(.bigMap) :is(#lss_helper, #lss_helper_vehicles)[data-lss-layout-item] > .panel > .panel-body { overflow-x: auto; }
 }
 
 /* Settings cards: grouped settings (printSettingsGroup) and one card per layout box (script.layout.js) */
