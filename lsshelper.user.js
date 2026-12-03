@@ -230,13 +230,14 @@ const lssHelperMain = function () {
   }
  };
 
- document.lss_helper.isMobile = () => window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 768;
+ document.lss_helper.isMobile = lssHelperIsMobile;
 
  document.lss_helper.loadVehiclesMap = () => {
   if (document.lss_helper.vehiclesFetched || document.lss_helper.vehiclesFetchRunning) {
    return;
   }
   document.lss_helper.vehiclesFetchRunning = true;
+  lssHelperStep('loadVehiclesMap');
 
   // The game lazy loads the vehicles of a building when it scrolls into view:
   // scroll handler -> buildingsVehicleLoadVisible() -> batchBuildingsVehicleLoad(ids), which fetches
@@ -727,7 +728,9 @@ const lssHelperMain = function () {
   return fetch(repo + '/' + channel + '/' + filename, header)
    .then((response) => response.text())
    .then((response) => {
+    lssHelperStep('eval ' + filename);
     eval(response);
+    lssHelperStep('idle');
     return response;
    })
    .catch((err) => {
@@ -812,32 +815,97 @@ const lssHelperMain = function () {
  document.lss_helper.fetchRemotes();
 };
 
-// Safe mode: mobile browsers silently reload a tab that ran out of memory. If the page restarts 3 times
-// within 5 minutes (each time before running 90s), the expensive parts (vehicle preloading) are skipped.
+// ---------------------------------------------------------------------------------------------------------
+// Restart guard. Mobile browsers silently reload a tab that ran out of memory, other causes may reload the page too.
+// Every start of the helper is recorded (localStorage survives reloads and crashes):
+//   3 starts within 5 minutes (none of them running 90s): safe mode, vehicles are not preloaded
+//   4 starts: the helper is not started at all, a notice with diagnostics is shown instead
+// ---------------------------------------------------------------------------------------------------------
 let lssHelperSafeMode = false;
+const lssHelperIsMobile = () => navigator.maxTouchPoints > 0 || window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 768;
+const lssHelperStep = (step) => {
+ try {
+  sessionStorage.setItem('lss_helper_step', step);
+ } catch (_e) {
+  // ignore
+ }
+};
+
+const lssHelperGuard = () => {
+ const now = Date.now();
+ const read = (key, def) => {
+  try {
+   return JSON.parse(localStorage.getItem(key) || def);
+  } catch (_e) {
+   return JSON.parse(def);
+  }
+ };
+ // the previous run: did it leave the page normally (pagehide) and what was it doing?
+ const lastUnload = read('lss_helper_last_unload', 'null');
+ const starts = read('lss_helper_starts', '[]').filter((st) => now - st.at < 300000);
+ const previous = starts[starts.length - 1];
+ if (previous) {
+  previous.left = !!lastUnload && lastUnload.at >= previous.at;
+  previous.uptime = Math.round(((previous.left ? lastUnload.at : now) - previous.at) / 1000);
+  previous.step = previous.left ? lastUnload.step : sessionStorage.getItem('lss_helper_step') || previous.step;
+ }
+ starts.push({ at: now, nav: performance.getEntriesByType?.('navigation')?.[0]?.type || '?', step: 'start' });
+ localStorage.setItem('lss_helper_starts', JSON.stringify(starts.slice(-8)));
+ lssHelperStep('start');
+
+ window.addEventListener('pagehide', () => {
+  localStorage.setItem('lss_helper_last_unload', JSON.stringify({ at: Date.now(), step: sessionStorage.getItem('lss_helper_step') }));
+ });
+ // running stable for 90s: forget the restarts
+ setTimeout(() => localStorage.removeItem('lss_helper_starts'), 90000);
+
+ lssHelperSafeMode = starts.length >= 3;
+ return { stop: starts.length >= 4, starts };
+};
+
+const lssHelperShowStopNotice = (starts) => {
+ const notice = document.createElement('div');
+ notice.id = 'lss_helper_restart_notice';
+ notice.style = 'position:fixed;left:8px;right:8px;top:8px;z-index:100000;padding:10px;background:#fff3cd;color:#333;border:2px solid #c90;border-radius:6px;font:13px/1.4 sans-serif;max-height:60vh;overflow:auto';
+ const time = (t) => new Date(t).toLocaleTimeString();
+ const rows = starts
+  .map((st) => '<li>' + time(st.at) + ' · Typ: ' + st.nav + (st.uptime === undefined ? ' · läuft gerade' : ' · Laufzeit: ' + st.uptime + 's · normal verlassen: ' + (st.left ? 'ja' : 'nein')) + ' · letzter Schritt: ' + (st.step || '?') + '</li>')
+  .join('');
+ notice.innerHTML =
+  '<b>LSS Helper angehalten</b>: die Seite wurde ' +
+  starts.length +
+  '× innerhalb von 5 Minuten neu gestartet.<br>' +
+  'Das Spiel läuft ohne Helper weiter. Bitte die folgenden Zeilen weitergeben:<ol style="margin:6px 0;padding-left:20px">' +
+  rows +
+  '</ol>' +
+  '<button type="button" data-action="start">Helper trotzdem starten</button> <button type="button" data-action="close">Schließen</button>';
+ notice.querySelector('[data-action="start"]').onclick = () => {
+  localStorage.removeItem('lss_helper_starts');
+  notice.remove();
+  lssHelperMain();
+ };
+ notice.querySelector('[data-action="close"]').onclick = () => notice.remove();
+ document.body.appendChild(notice);
+ console.warn('LSS Helper stopped after repeated restarts', starts);
+};
 
 // the helper itself only runs on the main page, not in popups or other pages
 if (window.top === window.self && window.location.pathname === '/') {
+ let guard = { stop: false, starts: [] };
  try {
-  const now = Date.now();
-  const starts = JSON.parse(localStorage.getItem('lss_helper_starts') || '[]').filter((t) => now - t < 300000);
-  starts.push(now);
-  localStorage.setItem('lss_helper_starts', JSON.stringify(starts));
-  lssHelperSafeMode = starts.length >= 3;
-  // running stable for 90s: forget the restarts
-  setTimeout(() => localStorage.removeItem('lss_helper_starts'), 90000);
+  guard = lssHelperGuard();
  } catch (e) {
   console.error('LSS Helper restart detection failed', e);
  }
  // default for "preload all vehicles", set before any script reads it with its own default: off on phones / tablets
  if (localStorage.getItem('lss_helper_scrollVehicles') === null) {
-  const mobile = window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 768;
-  localStorage.setItem('lss_helper_scrollVehicles', mobile ? 'false' : 'true');
+  localStorage.setItem('lss_helper_scrollVehicles', lssHelperIsMobile() ? 'false' : 'true');
  }
 
+ const run = guard.stop ? () => lssHelperShowStopNotice(guard.starts) : lssHelperMain;
  if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', lssHelperMain);
+  document.addEventListener('DOMContentLoaded', run);
  } else {
-  lssHelperMain();
+  run();
  }
 }
