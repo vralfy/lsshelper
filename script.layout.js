@@ -25,6 +25,8 @@ document.lss_helper.layoutBoxes = [
  { key: 'vehicles', id: 'lss_helper_vehicles', label: 'Fahrzeuge', own: true },
  // the helper's mission list, the game's mission box is 'missions' above
  { key: 'missionlist', id: 'lss_helper_missionlist', label: 'Einsatzliste (Helper)', own: true },
+ // education check (script.education.js), switched on/off with ui_education
+ { key: 'education', id: 'lss_helper_education', label: 'Ausbildungen', own: true },
 ];
 
 document.lss_helper.initLayoutSettings = () => {

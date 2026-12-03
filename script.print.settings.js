@@ -323,7 +323,8 @@ document.lss_helper.printSettings = () => {
  }
 
  group = s.printSettingsGroup('UI Elements', 'ui_boxes', 'Sichtbare Boxen');
- ['ui_map', 'ui_missions', 'ui_buildings', 'ui_chat', 'ui_radio'].forEach((key) => s.printSettingsButton(key, null, field, group));
+ // ui_education: own box of script.education.js (default off)
+ ['ui_map', 'ui_missions', 'ui_buildings', 'ui_chat', 'ui_radio', 'ui_education'].forEach((key) => s.printSettingsButton(key, null, field, group));
 
  group = s.printSettingsGroup('UI Elements', 'ui_look', 'Darstellung');
  // script.theme.js is loaded asynchronously, options are only rendered once it is available

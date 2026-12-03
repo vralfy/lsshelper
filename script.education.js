@@ -123,80 +123,311 @@ document.lss_helper.education.educations = {
  },
 };
 
-document.lss_helper.education._checkEducation = (schoolType, buildingTypes, educationIds) => {
- const school = document.lss_helper.buildings.find((b) => b.type === schoolType);
- if (!school) {
+// ------------------------------------------------------------------
+// Check: one request per (building, education) at the school, one after another (200ms apart).
+// Results are kept in document.lss_helper.education.state and shown in the box "Ausbildungen".
+// ------------------------------------------------------------------
+
+// All checks for a school type, optionally limited to building types / education ids
+document.lss_helper.education.getTasks = (schoolType, buildingTypes, educationIds) => {
+ const educations = document.lss_helper.education.educations[schoolType] ?? {};
+ buildingTypes = buildingTypes || Object.keys(educations);
+ return (document.lss_helper.buildings ?? [])
+  .filter((b) => buildingTypes.includes(b.type) && educations[b.type])
+  .flatMap((building) =>
+   Object.keys(educations[building.type])
+    .filter((educationId) => !educationIds || educationIds.includes(educationId))
+    .map((educationId) => ({ building, educationId, education: educations[building.type][educationId] })),
+  );
+};
+
+document.lss_helper.education.checkOne = (school, task) => {
+ const url = (document.lss_helper.url ?? 'https://www.leitstellenspiel.de') + '/buildings/' + school.id + '/schoolingEducationCheck?education=' + task.educationId + '&only_building_id=' + task.building.id;
+ const result = {
+  buildingId: task.building.id,
+  buildingName: document.lss_helper.education.decode(task.building.name),
+  educationId: task.educationId,
+  name: task.education.name,
+  required: task.education.required,
+  inProgress: 0,
+  done: 0,
+  total: 0,
+  ok: true,
+  error: null,
+ };
+ document.lss_helper.debug('Checking education', url);
+ return fetch(url, { method: 'GET', cache: 'no-cache' })
+  .then((r) => {
+   if (!r.ok) {
+    throw new Error('HTTP ' + r.status);
+   }
+   return r.text();
+  })
+  .then((text) => {
+   const inProgress = text.match(/([0-9]+) in Ausbildung/);
+   const done = text.match(/([0-9]+) ausgebildete Person/);
+   result.inProgress = inProgress ? parseInt(inProgress[1], 10) : 0;
+   result.done = done ? parseInt(done[1], 10) : 0;
+   result.total = result.inProgress + result.done;
+   result.ok = (result.required ?? 0) <= result.total;
+   const lg = result.ok ? document.lss_helper.debug : document.lss_helper.warn;
+   lg('Checked education', school.name, task.building.name, result.name, 'in progress:', result.inProgress, 'done:', result.done, 'total:', result.total, 'required:', result.required ?? 'n/a');
+   return result;
+  })
+  .catch((err) => {
+   document.lss_helper.error('Education check failed', url, err);
+   result.ok = false;
+   result.error = String(err?.message ?? err);
+   return result;
+  });
+};
+
+// Runs the checks one after another. Only one run at a time, cancel with education.cancel().
+document.lss_helper.education.run = async (schoolType, buildingTypes, educationIds, label) => {
+ const edu = document.lss_helper.education;
+ if (edu.state?.running) {
+  return edu.state;
+ }
+ const school = (document.lss_helper.buildings ?? []).find((b) => b.type === schoolType);
+ const tasks = school ? edu.getTasks(schoolType, buildingTypes, educationIds) : [];
+ const state = {
+  label: label || document.lss_helper.buildingTypes?.[schoolType] || 'Schule ' + schoolType,
+  running: !!tasks.length,
+  cancelled: false,
+  total: tasks.length,
+  done: 0,
+  results: [],
+  message: !school ? 'Keine Schule vom Typ "' + (document.lss_helper.buildingTypes?.[schoolType] ?? schoolType) + '" gefunden.' : !tasks.length ? 'Keine passenden Wachen gefunden.' : null,
+ };
+ edu.state = state;
+ edu.changed();
+
+ for (const task of tasks) {
+  if (state.cancelled) {
+   break;
+  }
+  state.results.push(await edu.checkOne(school, task));
+  state.done++;
+  edu.changed();
+  await new Promise((resolve) => setTimeout(resolve, 200));
+ }
+ state.running = false;
+ edu.changed();
+ return state;
+};
+
+document.lss_helper.education.cancel = () => {
+ if (document.lss_helper.education.state?.running) {
+  document.lss_helper.education.state.cancelled = true;
+  document.lss_helper.education.changed();
+ }
+};
+
+// marks the box content as outdated (rendered on the next updateBox call)
+document.lss_helper.education.changed = () => {
+ document.lss_helper.education.version = (document.lss_helper.education.version ?? 0) + 1;
+};
+
+// building names are read via innerHTML from the building list
+document.lss_helper.education.decode = (html) => {
+ const el = document.createElement('textarea');
+ el.innerHTML = html ?? '';
+ return el.value;
+};
+
+// Selectable checks: per school all / per building type, plus a few special combinations
+document.lss_helper.education.extraPresets = [
+ { key: '3_12_sani', school: '3', buildings: ['12'], educations: ['3', '4'], label: 'SEG Sanität (ELW, GW-San)' },
+ { key: '3_12_bt', school: '3', buildings: ['12'], educations: ['10', '11'], label: 'SEG Betreuung (Betreuung, Verpflegung)' },
+ { key: '10_9_zugtrupp', school: '10', buildings: ['9'], educations: ['0'], label: 'THW Zugtrupp' },
+];
+
+document.lss_helper.education.getPresets = () => {
+ const edu = document.lss_helper.education;
+ const types = document.lss_helper.buildingTypes ?? {};
+ return Object.keys(edu.educations).map((school) => ({
+  label: types[school] ?? 'Schule ' + school,
+  presets: [
+   { key: school, school, label: 'Alle Wachen' },
+   ...Object.keys(edu.educations[school]).map((bt) => ({ key: school + '_' + bt, school, buildings: [bt], label: types[bt] ?? 'Gebäudetyp ' + bt })),
+   ...edu.extraPresets.filter((p) => p.school === school),
+  ],
+ }));
+};
+
+document.lss_helper.education.runPreset = (key) => {
+ const preset = document.lss_helper.education
+  .getPresets()
+  .flatMap((g) => g.presets.map((p) => ({ ...p, group: g.label })))
+  .find((p) => p.key === key);
+ if (preset) {
+  document.lss_helper.education.run(preset.school, preset.buildings, preset.educations, preset.group + ': ' + preset.label);
+ }
+};
+
+// console shortcuts (as before)
+document.lss_helper.education.fw = { all: () => document.lss_helper.education.runPreset('1') };
+document.lss_helper.education.rw = { all: () => document.lss_helper.education.runPreset('3_2') };
+document.lss_helper.education.dlrg = { all: () => document.lss_helper.education.runPreset('3_15') };
+document.lss_helper.education.seg = {
+ all: () => document.lss_helper.education.runPreset('3_12'),
+ sani: () => document.lss_helper.education.runPreset('3_12_sani'),
+ bt: () => document.lss_helper.education.runPreset('3_12_bt'),
+};
+document.lss_helper.education.polizei = { all: () => document.lss_helper.education.runPreset('8_6') };
+document.lss_helper.education.bepo = { all: () => document.lss_helper.education.run('8', ['11', '13', '17'], null, 'Bereitschaftspolizei') };
+document.lss_helper.education.thw = {
+ all: () => document.lss_helper.education.runPreset('10'),
+ zugtrupp: () => document.lss_helper.education.runPreset('10_9_zugtrupp'),
+};
+
+// ------------------------------------------------------------------
+// Box "Ausbildungen" (#lss_helper_education), switched on/off with ui_education ("Sichtbare Boxen"),
+// placed by script.layout.js. Own interval, because lsshelper.user.js only knows the other boxes.
+// ------------------------------------------------------------------
+// controls are rebuilt when this changes (new version, building type names loaded asynchronously)
+document.lss_helper.education.uiKey = () => '1' + (document.lss_helper.buildingTypes ? '+types' : '');
+
+document.lss_helper.education.updateBox = () => {
+ const s = document.lss_helper;
+ const edu = s.education;
+ const enabled = s.getSetting('ui_education', 'false');
+ let box = document.getElementById('lss_helper_education');
+ if (!enabled) {
+  if (box && box.style.display !== 'none') {
+   box.style.display = 'none';
+  }
   return;
  }
- const header = { method: 'GET', cache: 'no-cache' };
- const regexInProgress = /([0-9]+) in Ausbildung/;
- const regexDone = /([0-9]+) ausgebildete Person/;
- buildingTypes = buildingTypes || Object.keys(document.lss_helper.education.educations[schoolType]);
- const queue = document.lss_helper.buildings
-  .filter((b) => buildingTypes.includes(b.type))
-  .map((building, bidx) => {
-   const options = educationIds ? {} : document.lss_helper.education.educations[schoolType][building.type];
-   if (educationIds) {
-    educationIds.forEach((eid) => {
-     if (document.lss_helper.education.educations[schoolType][building.type][eid]) {
-      options[eid] = document.lss_helper.education.educations[schoolType][building.type][eid];
-     }
-    });
-   }
+ // script.container.js is loaded asynchronously
+ const container = s.getBoxContainer ? s.getBoxContainer('lss_helper_education', 'Ausbildungen') : null;
+ if (!container) {
+  return;
+ }
+ box = document.getElementById('lss_helper_education');
+ if (box.style.display === 'none') {
+  box.style.display = '';
+ }
+ if (container.dataset.uiKey !== edu.uiKey()) {
+  edu.buildControls(container);
+  edu.renderedVersion = null;
+ }
+ if (edu.renderedVersion !== edu.version) {
+  edu.renderedVersion = edu.version;
+  edu.renderState();
+ }
+};
 
-   return Object.keys(options).map((educationId, eidx) => {
-    const url = (document.lss_helper.url ?? 'https://www.leitstellenspiel.de') + '/buildings/' + school.id + '/schoolingEducationCheck?education=' + educationId + '&only_building_id=' + building.id;
-    document.lss_helper.log('Checking education', url);
-    return () => {
-     setTimeout(
-      () => {
-       fetch(url, header)
-        .then((r) => r.text())
-        .then((text) => {
-         let countInProgress = text.match(regexInProgress);
-         let countDone = text.match(regexDone);
-         countInProgress = countInProgress && countInProgress.length > 1 ? parseInt(countInProgress[1], 10) : 0;
-         countDone = countDone && countDone.length > 1 ? parseInt(countDone[1], 10) : 0;
-         const count = countInProgress + countDone;
-         const lg = (options[educationId].required ?? 0) <= count ? document.lss_helper.debug : document.lss_helper.warn;
-         lg('Checked education', school.name, building.name, options[educationId].name, 'in progress:', countInProgress, 'done:', countDone, 'total:', count, 'required:', options[educationId].required ?? 'n/a');
-        })
-        .catch((err) => {
-         document.lss_helper.error(err);
-        });
-      },
-      (bidx * Object.keys(options).length + eidx) * 200,
-     );
-    };
-   });
+document.lss_helper.education.buildControls = (container) => {
+ const edu = document.lss_helper.education;
+ container.dataset.uiKey = edu.uiKey();
+ container.innerHTML =
+  '<div class="lss_education_controls">' +
+  '<select id="lss_helper_education_preset"></select>' +
+  '<button type="button" id="lss_helper_education_run" class="btn btn-xs btn-success">Prüfen</button>' +
+  '<button type="button" id="lss_helper_education_cancel" class="btn btn-xs btn-danger">Abbrechen</button>' +
+  '<label><input type="checkbox" id="lss_helper_education_missing"> nur fehlende</label>' +
+  '</div>' +
+  '<div id="lss_helper_education_status" class="lss_education_status"></div>' +
+  '<div id="lss_helper_education_results"></div>';
+
+ const select = container.querySelector('#lss_helper_education_preset');
+ edu.getPresets().forEach((group) => {
+  const optgroup = document.createElement('optgroup');
+  optgroup.label = group.label;
+  group.presets.forEach((preset) => {
+   const option = document.createElement('option');
+   option.value = preset.key;
+   option.textContent = preset.label;
+   optgroup.appendChild(option);
   });
+  select.appendChild(optgroup);
+ });
+ select.value = String(document.lss_helper.getSetting('education_preset', '"3"'));
+ select.onchange = () => document.lss_helper.setSetting('education_preset', JSON.stringify(select.value));
 
- return queue.flat();
+ const missing = container.querySelector('#lss_helper_education_missing');
+ missing.checked = !!document.lss_helper.getSetting('education_missing_only', 'false');
+ missing.onchange = () => {
+  document.lss_helper.setSetting('education_missing_only', missing.checked ? 'true' : 'false');
+  edu.changed();
+ };
+
+ container.querySelector('#lss_helper_education_run').onclick = () => edu.runPreset(select.value);
+ container.querySelector('#lss_helper_education_cancel').onclick = () => edu.cancel();
 };
 
-document.lss_helper.education.rw = {
- all: () => document.lss_helper.education._checkEducation('3', ['2']).forEach((fn) => fn()),
+document.lss_helper.education.renderState = () => {
+ const edu = document.lss_helper.education;
+ const state = edu.state;
+ const status = document.getElementById('lss_helper_education_status');
+ const results = document.getElementById('lss_helper_education_results');
+ if (!status || !results) {
+  return;
+ }
+ document.getElementById('lss_helper_education_run').disabled = !!state?.running;
+ document.getElementById('lss_helper_education_cancel').style.display = state?.running ? '' : 'none';
+
+ status.innerHTML = '';
+ results.innerHTML = '';
+ if (!state) {
+  status.textContent = 'Auswahl treffen und "Prüfen" klicken.';
+  return;
+ }
+
+ const missingCount = state.results.filter((r) => !r.ok).length;
+ const title = document.createElement('div');
+ title.textContent =
+  state.label +
+  ': ' +
+  (state.message ??
+   (state.running ? 'prüfe ' + state.done + '/' + state.total : (state.cancelled ? 'abgebrochen nach ' + state.done + '/' + state.total : state.total + ' Prüfungen')) + ', ' + missingCount + ' unvollständig');
+ status.appendChild(title);
+ if (state.running) {
+  const progress = document.createElement('div');
+  progress.className = 'progress';
+  progress.innerHTML = '<div class="progress-bar progress-bar-info progress-bar-striped active"></div>';
+  progress.firstChild.style.width = Math.round((state.done / Math.max(1, state.total)) * 100) + '%';
+  status.appendChild(progress);
+ }
+
+ const rows = document.lss_helper.getSetting('education_missing_only') ? state.results.filter((r) => !r.ok) : state.results;
+ if (!rows.length) {
+  return;
+ }
+ const table = document.createElement('table');
+ table.className = 'table table-condensed lss_education_table';
+ table.innerHTML = '<thead><tr><th>Wache</th><th>Ausbildung</th><th title="ausgebildet">Fertig</th><th title="in Ausbildung">Lfd.</th><th title="benötigt">Soll</th></tr></thead><tbody></tbody>';
+ const tbody = table.querySelector('tbody');
+ let lastBuilding = null;
+ rows.forEach((r) => {
+  const tr = document.createElement('tr');
+  tr.className = r.error ? 'lss_education_error' : r.ok ? 'lss_education_ok' : 'lss_education_missing';
+  if (r.error) {
+   tr.title = r.error;
+  }
+
+  const building = document.createElement('td');
+  if (r.buildingId !== lastBuilding) {
+   const link = document.createElement('a');
+   link.href = '/buildings/' + r.buildingId;
+   link.className = 'lightbox-open';
+   link.textContent = r.buildingName;
+   building.appendChild(link);
+   lastBuilding = r.buildingId;
+  }
+  tr.appendChild(building);
+
+  [r.name, r.error ? '–' : r.done, r.error ? '–' : r.inProgress, r.required ?? '–'].forEach((value) => {
+   const td = document.createElement('td');
+   td.textContent = value;
+   tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+ });
+ results.appendChild(table);
 };
 
-document.lss_helper.education.dlrg = {
- all: () => document.lss_helper.education._checkEducation('3', ['15']).forEach((fn) => fn()),
-};
-
-document.lss_helper.education.seg = {
- all: () => document.lss_helper.education._checkEducation('3', ['12']).forEach((fn) => fn()),
- sani: () => document.lss_helper.education._checkEducation('3', ['12'], ['3', '4']).forEach((fn) => fn()),
- bt: () => document.lss_helper.education._checkEducation('3', ['12'], ['10', '11']).forEach((fn) => fn()),
-};
-
-document.lss_helper.education.polizei = {
- all: () => document.lss_helper.education._checkEducation('8', ['6']).forEach((fn) => fn()),
-};
-
-document.lss_helper.education.bepo = {
- all: () => document.lss_helper.education._checkEducation('8', ['11', '13', '17']).forEach((fn) => fn()),
-};
-
-document.lss_helper.education.thw = {
- all: () => document.lss_helper.education._checkEducation('10').forEach((fn) => fn()),
- zugtrupp: () => document.lss_helper.education._checkEducation('10', ['9'], ['0']).forEach((fn) => fn()),
-};
+document.lss_helper.getSetting('ui_education', 'false');
+document.lss_helper.education.updateBox();
+document.lss_helper.education.intervalId = document.lss_helper.education.intervalId || setInterval(() => document.lss_helper.education.updateBox(), 1000);
