@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Leitstellenspiel - EasterEgg
 // @namespace    http://tampermonkey.net/
-// @version      202610-30-01
+// @version      202612-03-01
 // @description  This script tries to find easter eggs and collect them
 // @author       You
 // @match        *://*.leitstellenspiel.de/
@@ -12,7 +12,7 @@
 (function () {
  'use strict';
  document.lss_helper_easteregg = {
-  version: '202610-30-01',
+  version: '202612-03-01',
   initialized: false,
  };
 
@@ -20,7 +20,7 @@
   let settingsContainer = document.getElementById('lss_helper_settings');
   if (!document.lss_helper || !settingsContainer) {
    console.warn('Leistellenspiel Helper not found');
-   setTimeout(() => document.lss_helper_distribution.init(), 1000);
+   setTimeout(() => document.lss_helper_easteregg.init(), 1000);
    return;
   }
 
@@ -34,19 +34,33 @@
   document.lss_helper_easteregg.initialized = true;
  };
 
+ // Container for the settings: a card in the "AddOns" section of the helper settings.
+ // Older helper versions without cards / sections: the main settings container.
+ document.lss_helper_easteregg.settingsGroup = () => {
+  const s = document.lss_helper;
+  if (s.printSettingsGroup && s.orderSettingsSections) {
+   return document.getElementById(s.printSettingsGroup('AddOns', 'addon_easteregg', 'EasterEgg'));
+  }
+  const section = s.printSettingsDivider('AddOns');
+  return /^lss_helper_settings_section_.*_body$/.test(section?.id || '') ? section : document.getElementById('lss_helper_settings');
+ };
+
  document.lss_helper_easteregg.updateSettings = () => {
-  let settingsContainer = document.getElementById('lss_helper_settings');
-  document.lss_helper.printSettingsDivider('EasterEgg Settings');
-  document.lss_helper.printSettingsButton('easteregg_enable', 'EasterEgg');
-  document.lss_helper.printSettingsNumberInput('easteregg_interval', 'EasterEgg Interval');
+  const group = document.lss_helper_easteregg.settingsGroup();
+  const cards = !!document.lss_helper.orderSettingsSections;
+  const field = cards ? 'lss_settings_field' : 'col-sm-3';
+  document.lss_helper.printSettingsButton('easteregg_enable', 'EasterEgg', field, group.id);
+  document.lss_helper.printSettingsNumberInput('easteregg_interval', 'EasterEgg Interval', field, group.id);
   let btn = document.getElementById('lss_helper_easteregg_btn');
   if (!btn) {
    document.lss_helper_easteregg.init();
    btn = document.createElement('div');
    btn.id = 'lss_helper_easteregg_btn';
-   btn.classList = 'col-sm-6 btn btn-xs btn-default';
    btn.innerHTML = 'Search for EasterEgg now';
-   settingsContainer.appendChild(btn);
+  }
+  if (btn.parentElement !== group) {
+   btn.classList = (cards ? 'lss_settings_field lss_settings_field_wide' : 'col-sm-6') + ' btn btn-xs btn-default';
+   group.appendChild(btn);
   }
   btn.onclick = () => {
    document.lss_helper_easteregg.search(true);

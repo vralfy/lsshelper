@@ -185,9 +185,11 @@ document.lss_helper.updateLayout = () => {
 // Settings section, called from printSettings (script.print.settings.js)
 document.lss_helper.printLayoutSettings = () => {
  const s = document.lss_helper;
- s.printSettingsDivider('Layout');
+ // container below the divider (older script.print.settings.js versions return the divider itself: not usable)
+ const section = s.printSettingsDivider('Layout');
+ const sectionBody = section?.id === 'lss_helper_settings_section_Layout_body' ? section : undefined;
  // printSettingsGroup is part of script.print.settings.js, fall back to the plain settings row for older versions
- const group = s.printSettingsGroup ? s.printSettingsGroup('Layout', 'layout_general', 'Allgemein') : undefined;
+ const group = s.printSettingsGroup ? s.printSettingsGroup('Layout', 'layout_general', 'Allgemein') : sectionBody;
  const field = group ? 'lss_settings_field' : 'col-sm-3';
  s.printSettingsButton('ui_layout', null, group ? 'lss_settings_field lss_settings_field_wide' : field, group);
  s.printSettingsNumberInput('layout_columns', 'Spalten (0 = auto)', field, group);
@@ -220,7 +222,11 @@ document.lss_helper.printLayoutBoxSettings = () => {
   cards = document.createElement('div');
   cards.id = 'lss_helper_layout_boxes';
   cards.classList = 'col-sm-12 lss_settings_cards';
-  settingsContainer.appendChild(cards);
+ }
+ // always below the layout divider
+ const sectionBody = document.getElementById('lss_helper_settings_section_Layout_body') || settingsContainer;
+ if (cards.parentElement !== sectionBody) {
+  sectionBody.appendChild(cards);
  }
 
  const fields = [

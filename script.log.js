@@ -6,12 +6,12 @@ document.lss_helper_versions = {
  },
  lss_helper_distribution: {
   name: 'LSS-Helper Distribution',
-  version: '202610-08-01',
+  version: '202612-03-01',
   file: 'lsshelper.distribution.user.js',
  },
  lss_helper_easteregg: {
   name: 'LSS-Helper Easter Egg',
-  version: '202610-30-01',
+  version: '202612-03-01',
   file: 'lsshelper.easteregg.user.js',
  },
  lss_helper_directsend: {
@@ -99,15 +99,20 @@ document.lss_helper.info = (...args) => {
  return msg;
 };
 
-document.lss_helper.notifactionSettingsInterval =
- document.lss_helper.notifactionSettingsInterval ??
- setInterval(
-  () => {
-   document.lss_helper.printSettingsDivider('Notifications');
-   document.lss_helper.printSettingsNumberInput('notificationtimeout', 'Notification Timeout');
-  },
-  document.lss_helper.getSetting('updateInterval', '1000'),
- );
+// Settings card "Benachrichtigungen" in the "General" section, called from printSettings (script.print.settings.js)
+document.lss_helper.printNotificationSettings = () => {
+ const s = document.lss_helper;
+ const group = s.printSettingsGroup('General', 'general_notifications', 'Benachrichtigungen');
+ s.printSettingsNumberInput('notificationtimeout', 'Notification Timeout', 'lss_settings_field', group);
+ // the own "Notifications" section of older versions is empty now
+ document.getElementById('lss_helper_settings_section_Notifications')?.remove();
+};
+
+// older versions printed the setting in their own interval, stop it (this file is re-evaluated on updates)
+if (document.lss_helper.notifactionSettingsInterval) {
+ clearInterval(document.lss_helper.notifactionSettingsInterval);
+ document.lss_helper.notifactionSettingsInterval = null;
+}
 
 Object.keys(document.lss_helper_versions).forEach((key) => {
  const script = document[key];

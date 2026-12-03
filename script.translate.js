@@ -7,6 +7,7 @@ document.lss_helper.translationTable = {
   'General': 'Allgemein',
   'UI Elements': 'UI Elemente',
   'Other': 'Sonstiges',
+  'AddOns': 'AddOns',
 
   'show_vehicle_available': 'Verfügbare Fahrzeuge',
   'show_vehicle_unavailable': 'Nicht verfügbare Fahrzeuge',

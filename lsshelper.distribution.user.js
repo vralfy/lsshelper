@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Leistellenspiel Helper - Distribution AddOn
 // @namespace    http://tampermonkey.net/
-// @version      202610-08-01
+// @version      202612-03-01
 // @description  try to take over the world!
 // @author       You
 // @match        *://*.leitstellenspiel.de/
@@ -18,7 +18,7 @@
   ].join('\n')).appendTo("head");
 
   document.lss_helper_distribution = {
-    version: '202610-08-01',
+    version: '202612-03-01',
     graph: {
       width: 1000,
       height: 800,
@@ -74,13 +74,26 @@
       panel.append(body);
 
       body.innerHTML = '<div class="container-fluid"><div class="row">' +
-      '<div class="col-sm-12" id="lss_helper_addon_distribution_settings" style="text-align: center"></div>' +
       '<div class="col-sm-12" id="lss_helper_addon_distribution_container" style="text-align: center"></div>' +
       '<div class="col-sm-12" id="lss_helper_addon_distribution_vehicles" style="text-align: center"></div>' +
         '</div></div>';
     }
 
     document.lss_helper_distribution.update();
+  };
+
+  // true if printSettingsDivider returned the container below the divider (helper since 202612-03)
+  document.lss_helper_distribution.isSectionBody = (el) => !!el && typeof el.id === 'string' && /^lss_helper_settings_section_.*_body$/.test(el.id);
+
+  // card in the "AddOns" section of the helper settings, returns the container id for printSettingsButton & co.
+  // older helper versions without cards: plain settings row below the "AddOns" divider
+  document.lss_helper_distribution.settingsGroup = (key, title) => {
+    const s = document.lss_helper;
+    if (s.printSettingsGroup && s.orderSettingsSections) {
+      return s.printSettingsGroup('AddOns', key, title);
+    }
+    const section = s.printSettingsDivider('AddOns');
+    return document.lss_helper_distribution.isSectionBody(section) ? section : undefined;
   };
 
   document.lss_helper_distribution.update = (timeout) => {
@@ -96,39 +109,50 @@
     }
 
     const container = document.getElementById('lss_helper_addon_distribution');
-    const settingsContainer = 'lss_helper_addon_distribution_settings';
     container.style.display = document.lss_helper.getSetting('distribution') ? 'block' : 'none';
 
-    document.lss_helper.printSettingsButton('distribution', 'Verteilungsgraph', 'col-sm-12');
-    document.lss_helper.printSettingsNumberInput('distribution_size', 'Größe', null, settingsContainer);
-    document.lss_helper.printSettingsNumberInput('distribution_size_ratio', 'Breitenratio', null, settingsContainer);
+    // settings: cards in the "AddOns" section of the helper settings
+    const s = document.lss_helper;
+    const field = 'lss_settings_field';
+    const wide = 'lss_settings_field lss_settings_field_wide';
+    let group = document.lss_helper_distribution.settingsGroup('addon_distribution', 'Verteilungsgraph');
+    s.printSettingsButton('distribution', 'Verteilungsgraph', wide, group);
+    s.printSettingsNumberInput('distribution_size', 'Größe', field, group);
+    s.printSettingsNumberInput('distribution_size_ratio', 'Breitenratio', field, group);
 
-    document.lss_helper.printSettingsDivider('Gebäude', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_all_names', 'Alle Gebaeudenamen', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_building', 'Alle Gebaeude', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_leitstelle', 'Verteilung Leitstelle', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_firehouse', 'Verteilung Feuerwehr', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_police', 'Verteilung Polizei', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_rescue', 'Verteilung Rettungswache', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_rescue_heli', 'Verteilung Rettungshubschrauber', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_seg', 'Verteilung SEG', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_hospital', 'Verteilung Krankenhäuser', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_thw', 'Verteilung THW', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_dlrg', 'Verteilung Wasserrettung', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_bepo', 'Verteilung Bereitschaftspolizei', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_brw', 'Verteilung Bergrettung', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_srw', 'Verteilung Seenotrettung', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_school', 'Verteilung Schulen', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_other', 'Verteilung Sonstige', null, settingsContainer);
+    group = document.lss_helper_distribution.settingsGroup('addon_distribution_buildings', 'Verteilung: Gebäude');
+    [
+      ['distribution_all_names', 'Alle Gebaeudenamen'],
+      ['distribution_building', 'Alle Gebaeude'],
+      ['distribution_leitstelle', 'Leitstelle'],
+      ['distribution_firehouse', 'Feuerwehr'],
+      ['distribution_police', 'Polizei'],
+      ['distribution_rescue', 'Rettungswache'],
+      ['distribution_rescue_heli', 'Rettungshubschrauber'],
+      ['distribution_seg', 'SEG'],
+      ['distribution_hospital', 'Krankenhäuser'],
+      ['distribution_thw', 'THW'],
+      ['distribution_dlrg', 'Wasserrettung'],
+      ['distribution_bepo', 'Bereitschaftspolizei'],
+      ['distribution_brw', 'Bergrettung'],
+      ['distribution_srw', 'Seenotrettung'],
+      ['distribution_school', 'Schulen'],
+      ['distribution_other', 'Sonstige'],
+    ].forEach(([key, caption]) => s.printSettingsButton(key, caption, field, group));
 
-    document.lss_helper.printSettingsDivider('Fahrzeuge', null, settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_available_only', 'nur verfuegbare Fahrzeuge', 'col-sm-4', settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_vehicle_position', 'aktuelle Fahrzeugposition', 'col-sm-3', settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_vehicle_position_filter', 'nach Typ filtern', 'col-sm-3', settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_mission', 'Einsatz', 'col-sm-2', settingsContainer);
-    document.lss_helper.printSettingsButton('distribution_all_types', 'Alle Fahrzeugtypen', 'col-sm-4', settingsContainer);
+    group = document.lss_helper_distribution.settingsGroup('addon_distribution_vehicles', 'Verteilung: Fahrzeuge');
+    [
+      ['distribution_available_only', 'nur verfuegbare Fahrzeuge'],
+      ['distribution_vehicle_position', 'aktuelle Fahrzeugposition'],
+      ['distribution_vehicle_position_filter', 'nach Typ filtern'],
+      ['distribution_mission', 'Einsatz'],
+      ['distribution_all_types', 'Alle Fahrzeugtypen'],
+    ].forEach(([key, caption]) => s.printSettingsButton(key, caption, field, group));
 
-    let cat = '';
+    // vehicle type filter stays below the graph, one section (divider + container) per first letter
+    const typesContainer = 'lss_helper_addon_distribution_vehicles';
+    let cat = null;
+    let catContainer = typesContainer;
     Object.keys(document.lss_helper.vehicleTypes)
       .sort((s1, s2) => document.lss_helper.vehicleTypes[s1] < document.lss_helper.vehicleTypes[s2] ? -1 : 1)
       .forEach((gkey) => {
@@ -137,9 +161,11 @@
         const catName = Array.from(String(name || '').trimStart())[0] || '';
         if (cat !== catName) {
           cat = catName;
-          document.lss_helper.printSettingsDivider('Fahrzeugtyp ' + catName, null, 'lss_helper_addon_distribution_vehicles');
+          const section = s.printSettingsDivider('Fahrzeugtyp ' + catName, null, typesContainer);
+          // current helper: container below the divider, older versions return the divider itself
+          catContainer = document.lss_helper_distribution.isSectionBody(section) ? section : typesContainer;
         }
-        document.lss_helper.printSettingsButton(id, name, null, 'lss_helper_addon_distribution_vehicles');
+        s.printSettingsButton(id, name, null, catContainer);
       });
 
     const allTypes = document.lss_helper.getSetting('distribution_all_types');
