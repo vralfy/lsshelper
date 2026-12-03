@@ -23,6 +23,8 @@ document.lss_helper.layoutBoxes = [
  { key: 'radio', id: 'radio_outer', label: 'Funk' },
  { key: 'helper', id: 'lss_helper', label: 'LSS Helper', own: true },
  { key: 'vehicles', id: 'lss_helper_vehicles', label: 'Fahrzeuge', own: true },
+ // the helper's mission list, the game's mission box is 'missions' above
+ { key: 'missionlist', id: 'lss_helper_missionlist', label: 'Einsatzliste (Helper)', own: true },
 ];
 
 document.lss_helper.initLayoutSettings = () => {
@@ -88,10 +90,11 @@ document.lss_helper.calculateLayout = () => {
 
  const gridItems = items.filter((i) => !i.fullRow);
  const fixedSpan = (i) => (i.span === 'full' ? maxCols : parseInt(i.span) || 0);
- // 'auto': helper box 2 columns, map 2 columns if it fits in one row next to the others, everything else 1
- const othersSpan = gridItems.reduce((sum, i) => sum + (i.key === 'map' ? 0 : fixedSpan(i) || (i.key === 'helper' ? 2 : 1)), 0);
+ // 'auto': helper box and mission list 2 columns (wide rows), map 2 columns if it fits in one row next to the others, everything else 1
+ const wideKeys = ['helper', 'missionlist'];
+ const othersSpan = gridItems.reduce((sum, i) => sum + (i.key === 'map' ? 0 : fixedSpan(i) || (wideKeys.includes(i.key) ? 2 : 1)), 0);
  const autoSpan = (i) => {
-  if (i.key === 'helper') {
+  if (wideKeys.includes(i.key)) {
    return 2;
   }
   if (i.key === 'map') {

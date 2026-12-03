@@ -3,28 +3,47 @@ document.lss_helper.scenesDefault = document.lss_helper.scenesDefault || {
  lf2: '🚒🚒',
 };
 
+// The helper's mission list lives in its own box #lss_helper_missionlist (placed by script.layout.js).
+// Not to be confused with the game's mission box #missions_outer, which stays as it is.
+document.lss_helper.getMissionListContainer = () => {
+ // script.container.js is loaded asynchronously
+ if (!document.lss_helper.getBoxContainer) {
+  return null;
+ }
+ const container = document.lss_helper.getBoxContainer('lss_helper_missionlist', 'Einsatzliste');
+ if (!container) {
+  return null;
+ }
+ // hidden together with the list, so the layout gives its space to the other boxes
+ const box = document.getElementById('lss_helper_missionlist');
+ const display = document.lss_helper.getSetting('show_missions') ? '' : 'none';
+ if (box.style.display !== display) {
+  box.style.display = display;
+ }
+
+ let list = document.getElementById('lss_helper_missions');
+ if (!list) {
+  list = document.createElement('ul');
+  list.id = 'lss_helper_missions';
+ }
+ // created by an older version (or the fallback in lsshelper.user.js) inside the helper box: move it
+ if (list.parentElement !== container) {
+  container.appendChild(list);
+ }
+ return list;
+};
+
 document.lss_helper.printMissions = () => {
- const main = document.lss_helper.getHelperContainer();
- if (document.lss_helper.sending_vehicles || !document.lss_helper.lists_updated) {
-  main.classList = [...Array.from(main.classList), 'sendVehicles'].join(' ');
- } else {
-  main.classList = Array.from(main.classList)
-   .filter((c) => c !== 'sendVehicles')
-   .join(' ');
- }
-
- let missionsContainer = document.getElementById('lss_helper_missions');
+ const missionsContainer = document.lss_helper.getMissionListContainer();
  if (!missionsContainer) {
-  missionsContainer = document.createElement('ul');
-  missionsContainer.id = 'lss_helper_missions';
-  missionsContainer.classList = 'col-sm-12';
-
-  const main = document.lss_helper.getHelperContainer();
-  main.appendChild(missionsContainer);
+  // container script not loaded yet: render again on the next update
+  document.lss_helper.renderHash = null;
+  return;
  }
+ // red frame + hidden send buttons while vehicles are being sent / the lists are outdated
+ missionsContainer.parentElement.classList.toggle('sendVehicles', !!document.lss_helper.sending_vehicles || !document.lss_helper.lists_updated);
 
  const settings = {
-  show_missions: document.lss_helper.getSetting('show_missions'),
   show_mission_type: document.lss_helper.getSetting('show_mission_type'),
   show_mission_lf1: document.lss_helper.getSetting('show_mission_lf1'),
   show_mission_lf2: document.lss_helper.getSetting('show_mission_lf2'),
@@ -41,10 +60,8 @@ document.lss_helper.printMissions = () => {
   show_mission_finishing_alert: document.lss_helper.getSetting('show_mission_finishing_alert', 'false'),
  };
 
- // the vehicle lists have their own box (script.print.vehicles.js), the missions use the full helper width
- missionsContainer.classList = 'col-sm-12';
+ missionsContainer.className = '';
  missionsContainer.innerHTML = '';
- missionsContainer.style = settings.show_missions ? '' : 'display:none';
 
  document.lss_helper.missions
   //.filter((m) => m.state != 'finishing')

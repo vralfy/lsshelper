@@ -52,10 +52,10 @@
 .hidden, .mission_deleted { display: none !important }
 
 #lss_helper_missions > li { border-top: 1px solid var(--lss-border-dark); border-bottom: 1px solid var(--lss-border-light); }
-#lss_helper_container #lss_helper_missions .sendVehicles {}
-#lss_helper_container #lss_helper_missions { border: 2px solid #0000; }
-#lss_helper_container.sendVehicles #lss_helper_missions { border: 2px solid var(--lss-sending); }
-#lss_helper_container.sendVehicles #lss_helper_missions .sendVehicles { display: none }
+/* mission list box (script.print.missions.js), .sendVehicles while vehicles are being sent */
+#lss_helper_missionlist_container #lss_helper_missions { margin: 0; padding: 0; list-style: none; border: 2px solid #0000; }
+#lss_helper_missionlist_container.sendVehicles #lss_helper_missions { border: 2px solid var(--lss-sending); }
+#lss_helper_missionlist_container.sendVehicles #lss_helper_missions .sendVehicles { display: none }
 
 .lss_available, .lss_in_motion, .lss_unavailable {background: var(--lss-vehicle-bg);font-size:18px;padding:0 2px}
 .lss_available { color: var(--lss-available); }
@@ -164,14 +164,14 @@
   body.lss_layout:not(.bigMap) [data-lss-layout-item] #missions { height: var(--lss-item-height); }
   body.lss_layout:not(.bigMap) [data-lss-layout-item] #missions-panel-body { flex: 1 1 auto; min-height: 0; }
   body.lss_layout:not(.bigMap) [data-lss-layout-item] .panel:has(> #building_panel_body, > #chat_panel_body, > #radio_panel_body),
-  body.lss_layout:not(.bigMap) :is(#lss_helper, #lss_helper_vehicles)[data-lss-layout-box] > .panel {
+  body.lss_layout:not(.bigMap) :is(#lss_helper, #lss_helper_vehicles, #lss_helper_missionlist)[data-lss-layout-box] > .panel {
     height: var(--lss-item-height);
     display: flex;
     flex-direction: column;
     margin-bottom: 0;
   }
   body.lss_layout:not(.bigMap) [data-lss-layout-item] :is(#building_panel_body, #chat_panel_body, #radio_panel_body),
-  body.lss_layout:not(.bigMap) :is(#lss_helper, #lss_helper_vehicles)[data-lss-layout-box] > .panel > .panel-body {
+  body.lss_layout:not(.bigMap) :is(#lss_helper, #lss_helper_vehicles, #lss_helper_missionlist)[data-lss-layout-box] > .panel > .panel-body {
     flex: 1 1 auto;
     min-height: 0;
     height: auto !important;
@@ -180,7 +180,7 @@
     padding-bottom: 15px !important;
   }
   /* narrow helper: long mission names must not widen the whole page (scroll inside the helper instead) */
-  body.lss_layout:not(.bigMap) :is(#lss_helper, #lss_helper_vehicles)[data-lss-layout-item] > .panel > .panel-body { overflow-x: auto; }
+  body.lss_layout:not(.bigMap) :is(#lss_helper, #lss_helper_vehicles, #lss_helper_missionlist)[data-lss-layout-item] > .panel > .panel-body { overflow-x: auto; }
 }
 
 /* Settings cards: grouped settings (printSettingsGroup) and one card per layout box (script.layout.js) */
