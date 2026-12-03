@@ -868,9 +868,7 @@ const lssHelperShowStopNotice = (starts) => {
  notice.id = 'lss_helper_restart_notice';
  notice.style = 'position:fixed;left:8px;right:8px;top:8px;z-index:100000;padding:10px;background:#fff3cd;color:#333;border:2px solid #c90;border-radius:6px;font:13px/1.4 sans-serif;max-height:60vh;overflow:auto';
  const time = (t) => new Date(t).toLocaleTimeString();
- const rows = starts
-  .map((st) => '<li>' + time(st.at) + ' · Typ: ' + st.nav + (st.uptime === undefined ? ' · läuft gerade' : ' · Laufzeit: ' + st.uptime + 's · normal verlassen: ' + (st.left ? 'ja' : 'nein')) + ' · letzter Schritt: ' + (st.step || '?') + '</li>')
-  .join('');
+ const rows = starts.map((st) => '<li>' + time(st.at) + ' · Typ: ' + st.nav + (st.uptime === undefined ? ' · läuft gerade' : ' · Laufzeit: ' + st.uptime + 's · normal verlassen: ' + (st.left ? 'ja' : 'nein')) + ' · letzter Schritt: ' + (st.step || '?') + '</li>').join('');
  notice.innerHTML =
   '<b>LSS Helper angehalten</b>: die Seite wurde ' +
   starts.length +
