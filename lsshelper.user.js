@@ -230,6 +230,8 @@ const lssHelperMain = function () {
   }
  };
 
+ document.lss_helper.isMobile = () => window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 768;
+
  document.lss_helper.loadVehiclesMap = () => {
   if (document.lss_helper.vehiclesFetched || document.lss_helper.vehiclesFetchRunning) {
    return;
@@ -242,6 +244,17 @@ const lssHelperMain = function () {
   // Calling it directly for all not yet loaded buildings avoids scrolling (and the page jumping around).
   // Not available with the virtual building list (betaOptions.buildings_vl), there we fall back to the old behavior.
   if (typeof batchBuildingsVehicleLoad === 'function' && !(typeof betaOptions !== 'undefined' && betaOptions?.buildings_vl)) {
+   // Preloading all vehicles builds a huge DOM. On phones this can run out of memory and the browser
+   // reloads the tab (endless reload loop), so it is optional (default off on mobile) and skipped in safe mode.
+   if (!document.lss_helper.getSetting('scrollVehicles', document.lss_helper.isMobile() ? 'false' : 'true') || lssHelperSafeMode) {
+    if (lssHelperSafeMode) {
+     document.lss_helper.warn('LSS Helper safe mode (page restarted several times): vehicles are not preloaded');
+    }
+    // the game still loads the vehicles of the buildings scrolled into view
+    document.lss_helper.vehiclesFetched = true;
+    document.lss_helper.vehiclesFetchRunning = false;
+    return;
+   }
    if (!document.querySelector('.building_list_vehicles')) {
     // building list not rendered yet (async load), try again on the next update
     document.lss_helper.vehiclesFetchRunning = false;
@@ -253,7 +266,7 @@ const lssHelperMain = function () {
     el.setAttribute('data-vehicles-loaded', '1');
     return parseInt(el.getAttribute('data-building_id'));
    });
-   const batchSize = 50;
+   const batchSize = document.lss_helper.isMobile() ? 20 : 50;
    const batches = [];
    for (let i = 0; i < buildingIds.length; i += batchSize) {
     batches.push(buildingIds.slice(i, i + batchSize));
@@ -263,6 +276,13 @@ const lssHelperMain = function () {
    const progress = { total: buildingIds.length, done: 0, failed: 0, lastProgress: Date.now() };
    const open = new Map(batches.map((ids) => [String(ids[0]), ids.length]));
    let watchdog = null;
+   let next = 0;
+   // one request at a time: the next batch is sent once the game has rendered the previous one
+   const sendNext = () => {
+    if (next < batches.length) {
+     batchBuildingsVehicleLoad(batches[next++]);
+    }
+   };
    const finish = () => {
     $(document).off('ajaxComplete', onComplete);
     clearInterval(watchdog);
@@ -290,6 +310,8 @@ const lssHelperMain = function () {
     document.lss_helper.printVehicleLoadProgress(progress);
     if (open.size === 0) {
      finish();
+    } else {
+     setTimeout(sendNext, document.lss_helper.isMobile() ? 300 : 100);
     }
    };
 
@@ -299,12 +321,18 @@ const lssHelperMain = function () {
    }
    $(document).on('ajaxComplete', onComplete);
    document.lss_helper.printVehicleLoadProgress(progress);
-   batches.forEach((ids, idx) => setTimeout(() => batchBuildingsVehicleLoad(ids), idx * 500));
-   // don't block the helper forever if a request gets lost
+   sendNext();
+   // don't block the helper forever if a request gets lost: continue with the next batch, give up at the end
    watchdog = setInterval(() => {
-    if (Date.now() - progress.lastProgress > 30000 + batches.length * 500) {
-     document.lss_helper.warn('Vehicle loading timed out', open.size, 'batches missing');
-     finish();
+    if (Date.now() - progress.lastProgress > 20000) {
+     progress.lastProgress = Date.now();
+     if (next < batches.length) {
+      document.lss_helper.warn('Vehicle loading: no response, continue with the next batch');
+      sendNext();
+     } else {
+      document.lss_helper.warn('Vehicle loading timed out', open.size, 'batches missing');
+      finish();
+     }
     }
    }, 1000);
    return;
@@ -784,8 +812,29 @@ const lssHelperMain = function () {
  document.lss_helper.fetchRemotes();
 };
 
+// Safe mode: mobile browsers silently reload a tab that ran out of memory. If the page restarts 3 times
+// within 5 minutes (each time before running 90s), the expensive parts (vehicle preloading) are skipped.
+let lssHelperSafeMode = false;
+
 // the helper itself only runs on the main page, not in popups or other pages
 if (window.top === window.self && window.location.pathname === '/') {
+ try {
+  const now = Date.now();
+  const starts = JSON.parse(localStorage.getItem('lss_helper_starts') || '[]').filter((t) => now - t < 300000);
+  starts.push(now);
+  localStorage.setItem('lss_helper_starts', JSON.stringify(starts));
+  lssHelperSafeMode = starts.length >= 3;
+  // running stable for 90s: forget the restarts
+  setTimeout(() => localStorage.removeItem('lss_helper_starts'), 90000);
+ } catch (e) {
+  console.error('LSS Helper restart detection failed', e);
+ }
+ // default for "preload all vehicles", set before any script reads it with its own default: off on phones / tablets
+ if (localStorage.getItem('lss_helper_scrollVehicles') === null) {
+  const mobile = window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 768;
+  localStorage.setItem('lss_helper_scrollVehicles', mobile ? 'false' : 'true');
+ }
+
  if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', lssHelperMain);
  } else {
