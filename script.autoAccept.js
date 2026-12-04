@@ -544,7 +544,7 @@ document.lss_helper.fixNullVerband = () => {
  // In order to fix this, we need to check for stuck "Übergabe" missions and call back all vehicles involved.
  // An example get request looks like: https://leitstellenspiel.de/missions/4436501903/backalarmAll?ifs=at_fi&sd=a&sk=cr
  document.lss_helper.missions
-  .filter((m) => m.missionType === '' && m.isVerband)
+  .filter((m) => m.missionType === '' && m.age > 2 && m.finishing)
   .forEach((m) => {
    const url = (document.lss_helper.url ?? 'https://www.leitstellenspiel.de') + '/missions/' + m.missionId + '/backalarmAll?ifs=at_fi&sd=a&sk=cr';
    fetch(url, { method: 'GET', cache: 'no-cache' })
