@@ -164,15 +164,12 @@ document.lss_helper.vehicleTools._carsWithoutTowingVehicle = (vehicleIds, label)
  );
 };
 
-document.lss_helper.vehicleTools.carsWithoutTowingVehicle = Object.fromEntries(
- Object.entries(document.lss_helper.vehicleTools.towingGroups).map(([key, group]) => [key, () => document.lss_helper.vehicleTools._carsWithoutTowingVehicle(group.types, group.label)]),
-);
+document.lss_helper.vehicleTools.carsWithoutTowingVehicle = Object.fromEntries(Object.entries(document.lss_helper.vehicleTools.towingGroups).map(([key, group]) => [key, () => document.lss_helper.vehicleTools._carsWithoutTowingVehicle(group.types, group.label)]));
 
 // ------------------------------------------------------------------
 // Label vehicles (changes the vehicles!)
 // ------------------------------------------------------------------
-document.lss_helper.vehicleTools.getVehiclesToLabel = (buildingIds, vehicleTypes, start, end) =>
- (document.lss_helper.vehicles ?? []).filter((v) => (buildingIds || []).includes(v.building.type) && (vehicleTypes || []).includes(v.type)).slice(start || 0, end || undefined);
+document.lss_helper.vehicleTools.getVehiclesToLabel = (buildingIds, vehicleTypes, start, end) => (document.lss_helper.vehicles ?? []).filter((v) => (buildingIds || []).includes(v.building.type) && (vehicleTypes || []).includes(v.type)).slice(start || 0, end || undefined);
 
 document.lss_helper.vehicleTools._labelVehicle = (buildingIds, vehicleTypes, label, ignore_aa0, start, end) => {
  const vt = document.lss_helper.vehicleTools;
@@ -216,9 +213,7 @@ document.lss_helper.vehicleTools._labelVehicle = (buildingIds, vehicleTypes, lab
   });
 };
 
-document.lss_helper.vehicleTools.labelVehicle = Object.fromEntries(
- Object.entries(document.lss_helper.vehicleTools.labelPresets).map(([key, p]) => [key, (label, start, end) => document.lss_helper.vehicleTools._labelVehicle(p.buildings, p.types, label ?? p.caption, !!p.ignoreAao, start, end)]),
-);
+document.lss_helper.vehicleTools.labelVehicle = Object.fromEntries(Object.entries(document.lss_helper.vehicleTools.labelPresets).map(([key, p]) => [key, (label, start, end) => document.lss_helper.vehicleTools._labelVehicle(p.buildings, p.types, label ?? p.caption, !!p.ignoreAao, start, end)]));
 
 // ------------------------------------------------------------------
 // Vehicles far away from their base
@@ -262,10 +257,7 @@ document.lss_helper.vehicleTools._getMissingVehicles = (vehicletype, buildingtyp
 };
 
 document.lss_helper.vehicleTools.getMissingVehicles = Object.fromEntries(
- Object.entries(document.lss_helper.vehicleTools.missingPresets).map(([group, presets]) => [
-  group,
-  Object.fromEntries(Object.entries(presets).map(([key, p]) => [key, (amount) => document.lss_helper.vehicleTools._getMissingVehicles(p.type, p.building, amount ?? p.amount)])),
- ]),
+ Object.entries(document.lss_helper.vehicleTools.missingPresets).map(([group, presets]) => [group, Object.fromEntries(Object.entries(presets).map(([key, p]) => [key, (amount) => document.lss_helper.vehicleTools._getMissingVehicles(p.type, p.building, amount ?? p.amount)]))]),
 );
 
 document.lss_helper.vehicleTools.showMissingVehicles = (vehicletype, buildingtype, amount) => {
