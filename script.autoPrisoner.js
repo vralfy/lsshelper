@@ -70,13 +70,11 @@ document.lss_helper.autoPrisonerMission = (force) => {
       iframe.style.width = '1px';
       iframe.style.height = '1px';
       iframe.style.visibility = 'hidden';
-      // The mission page is made for the game's lightbox and its scripts control parent/top. Without sandbox
-      // they navigated the main page (reload loop). Scripts + same origin stay allowed (needed to read the
+      // The mission page is made for the game's lightbox and its scripts may control parent/top. The sandbox
+      // keeps them from navigating the main page. Scripts + same origin stay allowed (needed to read the
       // inserted prison links), but no top navigation, forms, popups or modals.
       iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
       iframe.src = src;
-      // diagnostics (script.layout.js records it when the page is left)
-      document.lss_helper.lastHiddenFrame = { at: Date.now(), url: src };
       document.body.appendChild(iframe);
 
       let settled = false;

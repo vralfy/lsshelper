@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Leistellenspiel Helper
 // @namespace    http://tampermonkey.net/
-// @version      202612-04-01
+// @version      202612-04-02
 // @description  try to take over the world!
 // @author       You
 // @match        *://*.leitstellenspiel.de/*
@@ -56,7 +56,7 @@
 const lssHelperMain = function () {
  'use strict';
  document.lss_helper = {
-  version: '202612-04-01',
+  version: '202612-04-02',
   storage: localStorage,
   vehicleTypes: {
    0: '🚒 LF20',
@@ -177,6 +177,34 @@ const lssHelperMain = function () {
   document.lss_helper.getSetting('optimize_scene', 'false');
  };
 
+ // Reload-safe guard for switching a mission filter off (see update()): records every automatic switch-off
+ // in sessionStorage (survives reloads of the tab). 2 within a minute -> blocked for this tab.
+ document.lss_helper.allowFilterSwitchOff = (id) => {
+  const key = 'lss_helper_filter_off';
+  let rec = {};
+  try {
+   rec = JSON.parse(sessionStorage.getItem(key) || '{}');
+  } catch (_e) {
+   rec = {};
+  }
+  if (rec.blocked) {
+   return false;
+  }
+  const recent = (rec.clicks ?? []).filter((at) => Date.now() - at < 60000);
+  if (recent.length >= 2) {
+   rec.blocked = true;
+   document.lss_helper.warn('LSS Helper: switching mission filters off reloads the page, automatic switch-off disabled for this tab', id);
+  } else {
+   rec.clicks = [...recent, Date.now()];
+  }
+  try {
+   sessionStorage.setItem(key, JSON.stringify(rec));
+  } catch (_e) {
+   return false;
+  }
+  return !rec.blocked;
+ };
+
  document.lss_helper.update = (timeout) => {
   if (timeout && timeout > 0) {
    document.lss_helper.debug('LSS Helper Update sheduled in', timeout, 'ms');
@@ -205,14 +233,16 @@ const lssHelperMain = function () {
    }
   });
 
-  // Sync the game's mission filter buttons with the settings by clicking them. Clicking them every second
-  // caused a navigation loop (each click started a new page load, cancelling the previous one). So:
-  // only once the page is completely loaded (game handlers attached), at most every 5s per button and
-  // after 3 clicks without effect (button state unchanged) not any more on this page.
+  // Sync the game's mission filter buttons with the settings by clicking them. Only once the page and the
+  // vehicles are completely loaded (game handlers attached, building list built), at most every 5s per button
+  // and after 3 clicks without effect (button state unchanged) not any more on this page.
+  // Switching a filter OFF used to end in a reload loop (the page reloaded with the filter active again and
+  // the helper switched it off again). A page limit does not catch that, so switching off is guarded across
+  // reloads (sessionStorage): 2 automatic switch-offs within a minute -> no automatic switch-off in this tab.
   document.lss_helper.missionSelectClicks = document.lss_helper.missionSelectClicks || {};
   ['unattended', 'attended', 'finishing'].forEach((s) => {
    const btn = document.getElementById('mission_select_' + s);
-   if (!btn || document.readyState !== 'complete') {
+   if (!btn || document.readyState !== 'complete' || !document.lss_helper.vehiclesFetched || document.lss_helper.vehiclesFetchRunning) {
     return;
    }
    const show = document.lss_helper.getSetting('show_mission_' + s, 'false') || document.lss_helper.getSetting('show_mission_' + s + '_alert', 'false');
@@ -232,9 +262,11 @@ const lssHelperMain = function () {
    if (Date.now() - state.at < 5000) {
     return;
    }
+   if (!show && !document.lss_helper.allowFilterSwitchOff(btn.id)) {
+    return;
+   }
    state.count++;
    state.at = Date.now();
-   lssHelperStep('click ' + btn.id);
    btn.click();
   });
 
@@ -826,7 +858,18 @@ const lssHelperMain = function () {
  };
 
  document.lss_helper.init();
- document.lss_helper.update();
+ // The update loop starts once the page is completely loaded (window load): before that the game's scripts
+ // may not be initialized yet (e.g. handlers of the mission filter buttons that update() clicks) and the
+ // building list is still being built. Starting right at DOMContentLoaded led to a navigation loop.
+ const lssHelperStartUpdate = () => {
+  lssHelperStep('update start');
+  document.lss_helper.update();
+ };
+ if (document.readyState === 'complete') {
+  lssHelperStartUpdate();
+ } else {
+  window.addEventListener('load', lssHelperStartUpdate, { once: true });
+ }
  document.lss_helper.autoAccept();
  document.lss_helper.autoPatient();
  document.lss_helper.autoPrisoner();
