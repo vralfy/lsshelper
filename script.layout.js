@@ -151,6 +151,63 @@ document.lss_helper.isLayoutReady = () => {
  return Date.now() - s.layoutReadySince >= 2000;
 };
 
+// ------------------------------------------------------------------
+// Reload guard + diagnostics. The game reloaded the page shortly after the layout started (reload loop).
+// Every layout start is recorded in localStorage 'lss_helper_layout_runs' (survives the reload):
+//   at / config / dom / heap     when and with what the layout started
+//   leftAfter / step             seconds until the page was left (pagehide) and the last layout step
+//   stable                       still running 60s after the start (no reload caused by the layout)
+// Two consecutive runs left within 60s: the layout is not started automatically any more (notice in the
+// layout settings with a button to start it anyway). Console: JSON.parse(localStorage.lss_helper_layout_runs)
+// ------------------------------------------------------------------
+document.lss_helper.layoutRunsKey = 'lss_helper_layout_runs';
+document.lss_helper.readLayoutRuns = () => {
+ try {
+  return JSON.parse(localStorage.getItem(document.lss_helper.layoutRunsKey) || '[]').filter((r) => Date.now() - r.at < 15 * 60000);
+ } catch (_e) {
+  return [];
+ }
+};
+document.lss_helper.writeLayoutRuns = (runs) => {
+ try {
+  localStorage.setItem(document.lss_helper.layoutRunsKey, JSON.stringify(runs.slice(-10)));
+ } catch (_e) {
+  // ignore
+ }
+};
+// the last two runs (of previous page loads) both ended with leaving the page within 60s after the start
+document.lss_helper.isLayoutBlocked = () => {
+ if (document.lss_helper.layoutForceStart) {
+  return false;
+ }
+ const last = document.lss_helper.readLayoutRuns().slice(-2);
+ return last.length === 2 && last.every((r) => !r.stable && r.leftAfter !== undefined && r.leftAfter < 60);
+};
+document.lss_helper.layoutStep = (step) => {
+ try {
+  sessionStorage.setItem('lss_helper_step', step);
+ } catch (_e) {
+  // ignore
+ }
+};
+document.lss_helper.recordLayoutStart = (layout) => {
+ const s = document.lss_helper;
+ const run = {
+  at: Date.now(),
+  afterLoad: Math.round((Date.now() - s.layoutLoadedAt) / 1000),
+  window: window.innerWidth + 'x' + window.innerHeight,
+  config: layout ? layout.cols + ' cols | ' + layout.items.map((i) => i.key + ':' + i.order + '/' + i.colSpan + 'x' + (i.autoHeight ? 'auto' : i.rows)).join(' ') : 'off',
+  dom: document.getElementsByTagName('*').length,
+  heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + 'MB' : undefined,
+ };
+ s.writeLayoutRuns([...s.readLayoutRuns(), run]);
+ const update = (changes) => s.writeLayoutRuns(s.readLayoutRuns().map((r) => (r.at === run.at ? { ...r, ...changes } : r)));
+ window.addEventListener('pagehide', () => {
+  update({ leftAfter: Math.round((Date.now() - run.at) / 1000), step: sessionStorage.getItem('lss_helper_step'), domAtLeave: document.getElementsByTagName('*').length });
+ });
+ setTimeout(() => update({ stable: true }), 60000);
+};
+
 document.lss_helper.updateLayout = () => {
  const body = document.body;
  const row = document.getElementById('row-main-template');
@@ -158,22 +215,33 @@ document.lss_helper.updateLayout = () => {
   return;
  }
  // once started, the layout stays active (no switching back while e.g. vehicles are reloaded)
+ let firstRun = false;
  if (!document.lss_helper.layoutStarted) {
   if (!document.lss_helper.isLayoutReady()) {
    return;
   }
-  document.lss_helper.layoutStarted = true;
-  document.lss_helper.log('LSS Helper layout started after', Math.round((Date.now() - document.lss_helper.layoutLoadedAt) / 1000), 's');
-  // shows up as "letzter Schritt" in the restart notice of lsshelper.user.js if the page crashes right after this
-  try {
-   sessionStorage.setItem('lss_helper_step', 'layout');
-  } catch (_e) {
-   // ignore
+  if (document.lss_helper.isLayoutBlocked()) {
+   if (!document.lss_helper.layoutBlockedLogged) {
+    document.lss_helper.layoutBlockedLogged = true;
+    document.lss_helper.warn('LSS Helper layout not started: the page was reloaded twice right after the layout started', document.lss_helper.readLayoutRuns());
+   }
+   return;
   }
+  document.lss_helper.layoutStarted = true;
+  firstRun = true;
+  document.lss_helper.log('LSS Helper layout started after', Math.round((Date.now() - document.lss_helper.layoutLoadedAt) / 1000), 's');
+ }
+ // sub steps of the first run, the last one reached shows up in the diagnostics if the page reloads
+ if (firstRun) {
+  document.lss_helper.layoutStep('layout:calculate');
  }
 
  const enabled = document.lss_helper.getSetting('ui_layout', 'true') && window.innerWidth >= 768;
  const layout = enabled ? document.lss_helper.calculateLayout() : null;
+ if (firstRun) {
+  document.lss_helper.recordLayoutStart(layout);
+  document.lss_helper.layoutStep('layout:apply');
+ }
 
  body.classList.toggle('lss_layout', !!layout);
  const factor = Math.min(300, Math.max(20, parseInt(document.lss_helper.getSetting('layout_height', '50')) || 50)) / 100;
@@ -212,8 +280,15 @@ document.lss_helper.updateLayout = () => {
  if (size !== document.lss_helper.layoutMapSize) {
   document.lss_helper.layoutMapSize = size;
   if (typeof map !== 'undefined' && typeof map?.invalidateSize === 'function') {
+   if (firstRun) {
+    document.lss_helper.layoutStep('layout:map');
+   }
    map.invalidateSize();
   }
+ }
+ if (firstRun) {
+  // everything applied, a reload after this comes from something reacting to the new layout later
+  document.lss_helper.layoutStep('layout:running');
  }
 };
 
@@ -240,6 +315,30 @@ document.lss_helper.printLayoutSettings = () => {
   ],
   group,
  );
+
+ // layout held back by the reload guard: notice + start anyway
+ const groupEl = typeof group === 'string' ? document.getElementById(group) : group;
+ let notice = document.getElementById('lss_helper_layout_blocked');
+ const blocked = !s.layoutStarted && s.getSetting('ui_layout', 'true') && s.isLayoutBlocked();
+ if (blocked && groupEl) {
+  if (!notice) {
+   notice = document.createElement('div');
+   notice.id = 'lss_helper_layout_blocked';
+   notice.className = 'lss_settings_field lss_settings_field_wide alert alert-warning';
+   notice.style = 'margin: 0; padding: 4px 6px; font-size: 11px';
+   notice.innerHTML = 'Layout nicht gestartet: die Seite wurde zweimal direkt nach dem Layout-Start neu geladen. <button type="button" class="btn btn-xs btn-warning">Trotzdem starten</button>';
+   notice.querySelector('button').onclick = () => {
+    s.layoutForceStart = true;
+    notice.remove();
+    s.updateLayout();
+   };
+  }
+  if (notice.parentElement !== groupEl) {
+   groupEl.prepend(notice);
+  }
+ } else if (notice) {
+  notice.remove();
+ }
 
  document.lss_helper.printLayoutBoxSettings();
 };
