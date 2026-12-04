@@ -119,6 +119,8 @@ document.lss_helper.education.educations = {
    9: { name: 'Führung und Kommunikation', required: 20 },
    10: { name: 'Logistik-Verpflegung', required: 10 },
    11: { name: 'Verpflegungshelfer', required: 10 },
+   12: { name: 'Brückenbau', required: 10 },
+   13: { name: 'Kranführer', required: 10 },
   },
  },
 };
