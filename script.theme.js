@@ -11,6 +11,7 @@ document.lss_helper.themes = [
  { value: 'mono', label: 'Monochrom (matt)' },
  { value: 'retro', label: 'Retro Pixel' },
  { value: 'neon', label: 'Neon' },
+ { value: 'davinci', label: 'Da Vinci (Pergament)' },
 ];
 
 document.lss_helper.fetchThemeCss = (theme, repoUrl) => {
