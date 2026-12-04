@@ -320,7 +320,8 @@ document.lss_helper.vehicleTools.getToolParam = (key) => {
  return null;
 };
 
-document.lss_helper.vehicleTools.runTool = (key, param) => {
+// options: { ignoreAao } for 'label' (default: the preset's value)
+document.lss_helper.vehicleTools.runTool = (key, param, options) => {
  const vt = document.lss_helper.vehicleTools;
  const [kind, name] = String(key).split(':');
  if (kind === 'towing' && vt.towingGroups[name]) {
@@ -329,14 +330,15 @@ document.lss_helper.vehicleTools.runTool = (key, param) => {
  if (kind === 'label' && vt.labelPresets[name]) {
   const p = vt.labelPresets[name];
   const caption = String(param ?? p.caption).trim();
+  const ignoreAao = !!(options?.ignoreAao ?? p.ignoreAao);
   const count = vt.getVehiclesToLabel(p.buildings, p.types).length;
   if (!count) {
    return vt.setResult('Beschriften: "' + caption + '"', [], [], 'Keine passenden Fahrzeuge gefunden.');
   }
-  if (!window.confirm(count + ' Fahrzeuge (' + p.label + ') mit "' + caption + '" beschriften?' + (p.ignoreAao ? '\nStandard-AAO wird für diese Fahrzeuge ignoriert.' : ''))) {
+  if (!window.confirm(count + ' Fahrzeuge (' + p.label + ') mit "' + caption + '" beschriften?\nStandard-AAO wird für diese Fahrzeuge ' + (ignoreAao ? 'ignoriert.' : 'verwendet.'))) {
    return null;
   }
-  return vt._labelVehicle(p.buildings, p.types, caption, !!p.ignoreAao);
+  return vt._labelVehicle(p.buildings, p.types, caption, ignoreAao);
  }
  if (kind === 'missing') {
   const [group, preset] = name.split('.');
@@ -352,7 +354,7 @@ document.lss_helper.vehicleTools.runTool = (key, param) => {
 };
 
 // controls are rebuilt when this changes (new version, type names loaded asynchronously)
-document.lss_helper.vehicleTools.uiKey = () => '1' + (document.lss_helper.buildingTypes ? '+b' : '') + (document.lss_helper.vehicleTypes ? '+v' : '');
+document.lss_helper.vehicleTools.uiKey = () => '2' + (document.lss_helper.buildingTypes ? '+b' : '') + (document.lss_helper.vehicleTypes ? '+v' : '');
 
 document.lss_helper.vehicleTools.updateBox = () => {
  const s = document.lss_helper;
@@ -391,6 +393,7 @@ document.lss_helper.vehicleTools.buildControls = (container) => {
   '<div class="lss_tools_controls">' +
   '<select id="lss_helper_vehicletools_tool"></select>' +
   '<input type="text" id="lss_helper_vehicletools_param" class="lss_tools_param">' +
+  '<label id="lss_helper_vehicletools_aao_label" title="Standard-AAO für die beschrifteten Fahrzeuge ignorieren"><input type="checkbox" id="lss_helper_vehicletools_aao"> AAO ignorieren</label>' +
   '<button type="button" id="lss_helper_vehicletools_run" class="btn btn-xs btn-success">Ausführen</button>' +
   '<button type="button" id="lss_helper_vehicletools_cancel" class="btn btn-xs btn-danger">Abbrechen</button>' +
   '<label><input type="checkbox" id="lss_helper_vehicletools_problems"> nur Probleme</label>' +
@@ -416,7 +419,14 @@ document.lss_helper.vehicleTools.buildControls = (container) => {
  }
 
  const param = container.querySelector('#lss_helper_vehicletools_param');
+ const aao = container.querySelector('#lss_helper_vehicletools_aao');
+ const aaoLabel = container.querySelector('#lss_helper_vehicletools_aao_label');
  const updateParam = () => {
+  // "AAO ignorieren" only for labeling, preset value as default
+  const [kind, name] = select.value.split(':');
+  const preset = kind === 'label' ? vt.labelPresets[name] : null;
+  aaoLabel.style.display = preset ? '' : 'none';
+  aao.checked = !!preset?.ignoreAao;
   const p = vt.getToolParam(select.value);
   param.style.display = p ? '' : 'none';
   if (p) {
@@ -441,7 +451,7 @@ document.lss_helper.vehicleTools.buildControls = (container) => {
   vt.updateBox(); // right away, not with the next interval tick
  };
 
- container.querySelector('#lss_helper_vehicletools_run').onclick = () => vt.runTool(select.value, param.style.display === 'none' ? undefined : param.value);
+ container.querySelector('#lss_helper_vehicletools_run').onclick = () => vt.runTool(select.value, param.style.display === 'none' ? undefined : param.value, { ignoreAao: aao.checked });
  container.querySelector('#lss_helper_vehicletools_cancel').onclick = () => vt.cancel();
 };
 
