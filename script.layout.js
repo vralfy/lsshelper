@@ -181,8 +181,10 @@ document.lss_helper.isLayoutBlocked = () => {
   return false;
  }
  const last = document.lss_helper.readLayoutRuns().slice(-2);
- return last.length === 2 && last.every((r) => !r.stable && r.leftAfter !== undefined && r.leftAfter < 60);
+ return last.length === 2 && last.every((r) => !r.stable && r.leftAfter !== undefined && r.leftAfter < document.lss_helper.layoutStableAfter);
 };
+// a run is "stable" (not part of a reload loop) after this many seconds without leaving the page
+document.lss_helper.layoutStableAfter = 180;
 document.lss_helper.layoutStep = (step) => {
  try {
   sessionStorage.setItem('lss_helper_step', step);
@@ -194,6 +196,8 @@ document.lss_helper.recordLayoutStart = (layout) => {
  const s = document.lss_helper;
  const run = {
   at: Date.now(),
+  // how this page was opened: 'reload' (location.reload / F5) or 'navigate' (link, form, location.href)
+  nav: performance.getEntriesByType?.('navigation')?.[0]?.type,
   afterLoad: Math.round((Date.now() - s.layoutLoadedAt) / 1000),
   window: window.innerWidth + 'x' + window.innerHeight,
   config: layout ? layout.cols + ' cols | ' + layout.items.map((i) => i.key + ':' + i.order + '/' + i.colSpan + 'x' + (i.autoHeight ? 'auto' : i.rows)).join(' ') : 'off',
@@ -202,10 +206,38 @@ document.lss_helper.recordLayoutStart = (layout) => {
  };
  s.writeLayoutRuns([...s.readLayoutRuns(), run]);
  const update = (changes) => s.writeLayoutRuns(s.readLayoutRuns().map((r) => (r.at === run.at ? { ...r, ...changes } : r)));
+ // what happened right before leaving the page: last click (user = isTrusted) and form submit
+ const describe = (el) => {
+  if (!el?.tagName) {
+   return '?';
+  }
+  const path = [];
+  for (let e = el; e && e !== document.body && path.length < 4; e = e.parentElement) {
+   path.unshift(e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''));
+  }
+  const link = el.closest?.('a');
+  return path.join(' > ') + (link?.getAttribute('href') ? ' [href=' + link.getAttribute('href') + (link.target ? ' target=' + link.target : '') + ']' : '');
+ };
+ let lastClick = null;
+ let lastSubmit = null;
+ document.addEventListener('click', (e) => (lastClick = { at: Date.now(), user: e.isTrusted, el: describe(e.target) }), true);
+ document.addEventListener('submit', (e) => (lastSubmit = { at: Date.now(), user: e.isTrusted, el: describe(e.target), action: e.target?.getAttribute?.('action') }), true);
+ const ago = (ev) => (ev ? { ...ev, at: undefined, secondsBefore: Math.round((Date.now() - ev.at) / 100) / 10 } : undefined);
+ let beforeUnloadAt = null;
+ window.addEventListener('beforeunload', () => (beforeUnloadAt = Date.now()));
+
  window.addEventListener('pagehide', () => {
-  update({ leftAfter: Math.round((Date.now() - run.at) / 1000), step: sessionStorage.getItem('lss_helper_step'), domAtLeave: document.getElementsByTagName('*').length });
+  update({
+   leftAfter: Math.round((Date.now() - run.at) / 1000),
+   step: sessionStorage.getItem('lss_helper_step'),
+   domAtLeave: document.getElementsByTagName('*').length,
+   beforeunload: !!beforeUnloadAt,
+   visibility: document.visibilityState,
+   lastClick: ago(lastClick),
+   lastSubmit: ago(lastSubmit),
+  });
  });
- setTimeout(() => update({ stable: true }), 60000);
+ setTimeout(() => update({ stable: true }), s.layoutStableAfter * 1000);
 };
 
 document.lss_helper.updateLayout = () => {
@@ -223,7 +255,7 @@ document.lss_helper.updateLayout = () => {
   if (document.lss_helper.isLayoutBlocked()) {
    if (!document.lss_helper.layoutBlockedLogged) {
     document.lss_helper.layoutBlockedLogged = true;
-    document.lss_helper.warn('LSS Helper layout not started: the page was reloaded twice right after the layout started', document.lss_helper.readLayoutRuns());
+    document.lss_helper.warn('LSS Helper layout not started: the page was reloaded twice within 3 minutes after the layout started', document.lss_helper.readLayoutRuns());
    }
    return;
   }
@@ -326,7 +358,7 @@ document.lss_helper.printLayoutSettings = () => {
    notice.id = 'lss_helper_layout_blocked';
    notice.className = 'lss_settings_field lss_settings_field_wide alert alert-warning';
    notice.style = 'margin: 0; padding: 4px 6px; font-size: 11px';
-   notice.innerHTML = 'Layout nicht gestartet: die Seite wurde zweimal direkt nach dem Layout-Start neu geladen. <button type="button" class="btn btn-xs btn-warning">Trotzdem starten</button>';
+   notice.innerHTML = 'Layout nicht gestartet: die Seite wurde zweimal innerhalb von 3 Minuten nach dem Layout-Start neu geladen. <button type="button" class="btn btn-xs btn-warning">Trotzdem starten</button>';
    notice.querySelector('button').onclick = () => {
     s.layoutForceStart = true;
     notice.remove();
