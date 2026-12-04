@@ -132,11 +132,44 @@ document.lss_helper.calculateLayout = () => {
  return { cols, items };
 };
 
+// The layout is only switched on once the page has finished loading: rearranging the boxes while the game
+// still builds the building list / the vehicles are preloaded led to a reload loop. Until then the game keeps
+// its original layout. Ready = window loaded + vehicle preload finished (or skipped), then 2s to settle.
+// Fallback: 60s after this script was loaded, so the layout never stays off if the preload hangs.
+document.lss_helper.layoutLoadedAt = document.lss_helper.layoutLoadedAt || Date.now();
+document.lss_helper.isLayoutReady = () => {
+ const s = document.lss_helper;
+ if (Date.now() - s.layoutLoadedAt > 60000) {
+  return true;
+ }
+ const loaded = document.readyState === 'complete' && !!s.vehiclesFetched && !s.vehiclesFetchRunning;
+ if (!loaded) {
+  s.layoutReadySince = null;
+  return false;
+ }
+ s.layoutReadySince = s.layoutReadySince || Date.now();
+ return Date.now() - s.layoutReadySince >= 2000;
+};
+
 document.lss_helper.updateLayout = () => {
  const body = document.body;
  const row = document.getElementById('row-main-template');
  if (!body || !row) {
   return;
+ }
+ // once started, the layout stays active (no switching back while e.g. vehicles are reloaded)
+ if (!document.lss_helper.layoutStarted) {
+  if (!document.lss_helper.isLayoutReady()) {
+   return;
+  }
+  document.lss_helper.layoutStarted = true;
+  document.lss_helper.log('LSS Helper layout started after', Math.round((Date.now() - document.lss_helper.layoutLoadedAt) / 1000), 's');
+  // shows up as "letzter Schritt" in the restart notice of lsshelper.user.js if the page crashes right after this
+  try {
+   sessionStorage.setItem('lss_helper_step', 'layout');
+  } catch (_e) {
+   // ignore
+  }
  }
 
  const enabled = document.lss_helper.getSetting('ui_layout', 'true') && window.innerWidth >= 768;
