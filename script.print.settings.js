@@ -256,7 +256,7 @@ document.lss_helper.printSettings = () => {
  s.printSettingsNumberInput('maxRTW', null, field, group);
 
  group = s.printSettingsGroup('Vehicles', 'vehicles_lists', 'Fahrzeuglisten');
- ['show_vehicle_available', 'show_vehicle_unavailable', 'show_vehicle_call', 'show_vehicle_summary', 'show_vehicle_missing'].forEach((key) => s.printSettingsButton(key, null, field, group));
+ ['show_vehicle_call', 'show_vehicle_available', 'show_vehicle_unavailable', 'show_vehicle_outofservice', 'show_vehicle_summary', 'show_vehicle_missing'].forEach((key) => s.printSettingsButton(key, null, field, group));
 
  group = s.printSettingsGroup('Missions', 'missions_list', 'Liste');
  s.printSettingsButton('show_missions', null, field, group);

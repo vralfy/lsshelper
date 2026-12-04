@@ -28,4 +28,8 @@ document.lss_helper.printMissingVehicles = () => {
   name = document.lss_helper.vehicleTypes[name] ?? name;
   li.innerHTML = document.lss_helper.helper.formatNumber(missing[vt]) + ' x ' + name;
  });
+ document.lss_helper.setVehicleListCount?.(
+  'missing',
+  Object.values(missing).reduce((sum, n) => sum + n, 0),
+ );
 };

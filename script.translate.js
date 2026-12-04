@@ -11,9 +11,10 @@ document.lss_helper.translationTable = {
 
   'show_vehicle_available': 'Verfügbare Fahrzeuge',
   'show_vehicle_unavailable': 'Nicht verfügbare Fahrzeuge',
-  'show_vehicle_call': 'Fahrzeug-Alarmierung',
+  'show_vehicle_call': 'Sprechwunsch (S5)',
   'show_vehicle_summary': 'Fahrzeug-Übersicht',
   'show_vehicle_missing': 'Fehlende Fahrzeuge',
+  'show_vehicle_outofservice': 'Nicht einsatzbereit (S6)',
 
   'show_missions': 'Einsätze',
   'show_mission_unattended': 'Unbeaufsichtigte Einsätze',

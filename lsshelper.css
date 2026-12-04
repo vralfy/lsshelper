@@ -19,6 +19,7 @@
   --lss-available: #0a0;
   --lss-in-motion: #aa0;
   --lss-unavailable: #a00;
+  --lss-out-of-service: #999;
   --lss-call: #f00;
 
   --lss-state-text: #000;
@@ -58,10 +59,11 @@
 #lss_helper_missionlist_container.sendVehicles #lss_helper_missions .sendVehicles { display: none }
 #lss_helper_missionlist_container > #lss_helper_scene { margin-bottom: 6px; }
 
-.lss_available, .lss_in_motion, .lss_unavailable {background: var(--lss-vehicle-bg);font-size:18px;padding:0 2px}
+.lss_available, .lss_in_motion, .lss_unavailable, .lss_out_of_service {background: var(--lss-vehicle-bg);font-size:18px;padding:0 2px}
 .lss_available { color: var(--lss-available); }
 .lss_in_motion { color: var(--lss-in-motion); }
 .lss_unavailable { color: var(--lss-unavailable); }
+.lss_out_of_service { color: var(--lss-out-of-service); }
 .lss_call { color: var(--lss-call); }
 
 /* Vehicle box (script.print.vehicles.js): the lists sit side by side as far as the box width allows, */
@@ -72,9 +74,26 @@
   gap: 0 12px;
   align-items: start;
 }
-#lss_helper_vehicles_container > .lss_vehicle_list { min-width: 0; margin: 0 0 8px; padding-left: 0; list-style: none; }
-#lss_helper_vehicles_container > .lss_vehicle_list:empty { display: none; }
-#lss_helper_vehicles_container > #lss_helper_vehicle_call { grid-column: 1 / -1; }
+/* one section per list: heading (title + vehicle count) and the list, empty lists are hidden */
+#lss_helper_vehicles_container > .lss_vehicle_section { min-width: 0; margin: 0 0 10px; }
+#lss_helper_vehicles_container > .lss_vehicle_section:has(> .lss_vehicle_list:empty) { display: none; }
+#lss_helper_vehicles_container > :is(#lss_helper_vehicle_section_call, #lss_helper_vehicle_section_outofservice) { grid-column: 1 / -1; }
+.lss_vehicle_heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 4px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--lss-separator);
+  font-weight: bold;
+  cursor: default;
+}
+.lss_vehicle_heading small { font-weight: normal; opacity: 0.8; font-variant-numeric: tabular-nums; }
+.lss_vehicle_list { margin: 0; padding-left: 0; list-style: none; }
+/* single vehicles (call, status 6): type, link to the vehicle, station */
+.lss_vehicle_list .lss_vehicle_type { font-weight: bold; }
+.lss_vehicle_list .lss_vehicle_station { opacity: 0.8; }
 
 /* Education box (script.education.js) */
 .lss_education_controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
@@ -345,6 +364,7 @@ html[data-lss-theme] body {
   --lss-available: color-mix(in srgb, var(--lsst-success) 60%, var(--lsst-text));
   --lss-in-motion: color-mix(in srgb, var(--lsst-warning) 60%, var(--lsst-text));
   --lss-unavailable: color-mix(in srgb, var(--lsst-danger) 60%, var(--lsst-text));
+  --lss-out-of-service: var(--lsst-text-muted);
   --lss-call: var(--lsst-danger);
 
   --lss-state-text: var(--lsst-on-status);
@@ -511,6 +531,6 @@ html[data-lss-theme] :is(.leaflet-bar, .leaflet-control-layers) { border-radius:
 /* LSS Helper lists */
 html[data-lss-theme] #lss_helper_missions > li { border-radius: var(--lsst-radius-sm); margin-bottom: var(--lsst-list-gap); transition: filter var(--lsst-transition); }
 html[data-lss-theme] #lss_helper_missions > li.state_verband:not(.state_stuck) { border: 2px solid var(--lss-verband); border-left-width: 7px; }
-html[data-lss-theme] :is(#lss_helper_missions, .lss_available, .lss_in_motion, .lss_unavailable) { font-family: var(--lsst-number-font); font-variant-numeric: tabular-nums; }
-html[data-lss-theme] :is(.lss_available, .lss_in_motion, .lss_unavailable) { border-radius: var(--lsst-radius-sm); }
+html[data-lss-theme] :is(#lss_helper_missions, .lss_available, .lss_in_motion, .lss_unavailable, .lss_out_of_service) { font-family: var(--lsst-number-font); font-variant-numeric: tabular-nums; }
+html[data-lss-theme] :is(.lss_available, .lss_in_motion, .lss_unavailable, .lss_out_of_service) { border-radius: var(--lsst-radius-sm); }
 html[data-lss-theme] .lss_layout_card { background: var(--lsst-surface-2); border-color: var(--lsst-border); border-radius: var(--lsst-radius-sm); box-shadow: var(--lsst-shadow-sm); }
