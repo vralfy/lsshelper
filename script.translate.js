@@ -52,6 +52,7 @@ document.lss_helper.translationTable = {
   'ui_vehicletools': 'Fahrzeugtools',
   'ui_layout': 'Flexibles Layout',
   'theme': 'Farbschema',
+  'theme_variant': 'Variante (hell/dunkel)',
   'mission_stuck': 'Festgefahrene Einsätze',
   'autoAcceptInterval': 'Intervall (ms)',
   'autoAcceptMaxAttended': 'Max. beaufsichtigte Einsätze',

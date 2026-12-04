@@ -396,6 +396,10 @@ html[data-lss-theme] body {
   --lss-panel-success: var(--lsst-success);
 }
 
+/* native form controls / scrollbars follow the variant */
+html[data-lss-theme][data-lss-variant='dark'] { color-scheme: dark; }
+html[data-lss-theme][data-lss-variant='light'] { color-scheme: light; }
+
 html[data-lss-theme], html[data-lss-theme] body { background-color: var(--lsst-bg) !important; color: var(--lsst-text) !important; }
 html[data-lss-theme] a { color: var(--lsst-link); }
 html[data-lss-theme] .text-muted, html[data-lss-theme] small { color: var(--lsst-text-muted); }

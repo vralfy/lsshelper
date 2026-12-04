@@ -1,4 +1,4 @@
-/* LSS Helper theme: Da Vinci - iron gall ink and red chalk on aged parchment, like a Renaissance notebook */
+/* LSS Helper theme: Da Vinci (light + dark) - iron gall ink and red chalk on aged parchment, like a Renaissance notebook */
 @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap');
 
 html[data-lss-theme='davinci'] {
@@ -65,41 +65,111 @@ html[data-lss-theme='davinci'] {
   --lsst-fms-8: #7fada6;
   --lsst-fms-5-animation: lsst-davinci-ink 1.4s ease-in-out infinite;
   --lsst-verband: #3e5578;
+  /* colors of the extras below (per variant) */
+  --lsst-dv-ink: #2e1f12; /* headings */
+  --lsst-dv-ink-bleed: rgba(46, 31, 18, 0.35);
+  --lsst-dv-red: #7a2616; /* big headings, active tab */
+  --lsst-dv-rule: #6b5232; /* strong lines */
+  --lsst-dv-frame: #8c7149; /* panel frames */
+  --lsst-dv-line: #a58a5e; /* thin lines */
+  --lsst-dv-navline: #2a1b0e;
+  --lsst-dv-wash-base: #f4e9cf; /* buttons / labels = pigment washed onto this */
+  --lsst-dv-wash-ink: #1e1208; /* their text = pigment mixed with this */
+  --lsst-dv-btn-hover: #e6d3aa;
+  --lsst-dv-btn-active: inset 0 2px 4px rgba(70, 45, 15, 0.3);
+  --lsst-dv-progress-bg: #e3d1a8;
+  --lsst-dv-stripe: rgba(220, 200, 156, 0.45);
+  --lsst-dv-row-base: #f1e5c8; /* helper mission rows */
+  --lsst-dv-row-text: #2a1b0e;
+  --lsst-dv-row-shadow: 0 0 0 1px rgba(90, 60, 25, 0.25);
+}
+
+/* dark variant: the same notebook by candlelight - pale sepia ink on darkened parchment */
+html[data-lss-theme='davinci'][data-lss-variant='dark'] {
+  --lsst-bg: #221810;
+  --lsst-surface: #2c2117;
+  --lsst-surface-2: #33271b;
+  --lsst-header: #3b2d1f;
+  --lsst-border: #5e4a32;
+  --lsst-text: #ead9b4;
+  --lsst-text-muted: #b19a72;
+  --lsst-link: #e39072;
+  --lsst-accent: #1a120b;
+  --lsst-accent-text: #ead9b4;
+  --lsst-input-bg: #281d13;
+  --lsst-input-text: #f1e2bf;
+  --lsst-primary: #8199c0;
+  --lsst-success: #8fb282;
+  --lsst-warning: #d6a64d;
+  --lsst-danger: #d66d52;
+  --lsst-info: #80b2aa;
+  --lsst-on-status: #1d140c;
+  --lsst-map-filter: sepia(0.8) brightness(0.6) contrast(1.05) saturate(0.7);
+  --lsst-davinci-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.72 0 0 0 0 0.5 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --lsst-davinci-sanguine: #d66d52;
+  --lsst-bg-image: var(--lsst-davinci-paper), radial-gradient(circle at 18% 22%, rgba(200, 150, 80, 0.07), transparent 18%), radial-gradient(circle at 82% 70%, rgba(200, 150, 80, 0.05), transparent 22%), radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(0, 0, 0, 0.55) 100%), linear-gradient(160deg, #2b2016, #1b130c);
+  --lsst-accent-bg: linear-gradient(180deg, #2a1d12, #140d07);
+  --lsst-header-bg: var(--lsst-davinci-paper), linear-gradient(180deg, #3d2e1f, #33261a);
+  --lsst-shadow: 0 1px 0 rgba(234, 217, 180, 0.06) inset, 0 3px 12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(200, 160, 100, 0.15);
+  --lsst-shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.45);
+  --lsst-glow-danger: 0 0 0 1px rgba(214, 109, 82, 0.5);
+  --lsst-focus: 0 0 0 2px rgba(227, 144, 114, 0.5);
+  --lsst-scrollbar: #5e4a32;
+  --lsst-selection: rgba(227, 144, 114, 0.3);
+  --lsst-fms-6: #3b2d1f;
+  --lsst-fms-6-text: #9c8762;
+  --lsst-verband: #8199c0;
+  --lsst-dv-ink: #f0e0bd;
+  --lsst-dv-ink-bleed: rgba(240, 224, 189, 0.25);
+  --lsst-dv-red: #e39072;
+  --lsst-dv-rule: #a08560;
+  --lsst-dv-frame: #6e5638;
+  --lsst-dv-line: #5e4a32;
+  --lsst-dv-navline: #a08560;
+  --lsst-dv-wash-base: #2c2117;
+  --lsst-dv-wash-ink: #fbf0d8;
+  --lsst-dv-btn-hover: #3d2e1f;
+  --lsst-dv-btn-active: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+  --lsst-dv-progress-bg: #281d13;
+  --lsst-dv-stripe: rgba(70, 52, 34, 0.45);
+  --lsst-dv-row-base: #2c2117;
+  --lsst-dv-row-text: #f1e2bf;
+  --lsst-dv-row-shadow: 0 0 0 1px rgba(200, 160, 100, 0.18);
 }
 
 /* --- Da Vinci extras --- */
 html[data-lss-theme='davinci'] body {
   font-size: 15px;
   /* helper mission list: washes of pigment on parchment, written in ink */
-  --lss-state-text: #2a1b0e;
-  --lss-unattended: color-mix(in srgb, #b8432c 42%, #f1e5c8);
-  --lss-unattended-hover: color-mix(in srgb, #b8432c 58%, #f1e5c8);
-  --lss-attended: color-mix(in srgb, #c8952f 45%, #f1e5c8);
-  --lss-attended-hover: color-mix(in srgb, #c8952f 62%, #f1e5c8);
-  --lss-finishing: color-mix(in srgb, #5f8c58 40%, #f1e5c8);
-  --lss-finishing-hover: color-mix(in srgb, #5f8c58 56%, #f1e5c8);
-  --lss-stuck: color-mix(in srgb, #4a6590 38%, #f1e5c8);
-  --lss-stuck-hover: color-mix(in srgb, #4a6590 54%, #f1e5c8);
-  --lss-stuck-border: #9e3220;
+  --lss-state-text: var(--lsst-dv-row-text);
+  --lss-unattended: color-mix(in srgb, #b8432c 42%, var(--lsst-dv-row-base));
+  --lss-unattended-hover: color-mix(in srgb, #b8432c 58%, var(--lsst-dv-row-base));
+  --lss-attended: color-mix(in srgb, #c8952f 45%, var(--lsst-dv-row-base));
+  --lss-attended-hover: color-mix(in srgb, #c8952f 62%, var(--lsst-dv-row-base));
+  --lss-finishing: color-mix(in srgb, #5f8c58 40%, var(--lsst-dv-row-base));
+  --lss-finishing-hover: color-mix(in srgb, #5f8c58 56%, var(--lsst-dv-row-base));
+  --lss-stuck: color-mix(in srgb, #4a6590 38%, var(--lsst-dv-row-base));
+  --lss-stuck-hover: color-mix(in srgb, #4a6590 54%, var(--lsst-dv-row-base));
+  --lss-stuck-border: var(--lsst-davinci-sanguine);
 }
 @keyframes lsst-davinci-ink {
-  0%, 100% { filter: none; box-shadow: 0 0 0 1px rgba(158, 50, 32, 0.4); }
-  50% { filter: saturate(1.5) brightness(0.85); box-shadow: 0 0 0 2px #9e3220; }
+  0%, 100% { filter: none; box-shadow: 0 0 0 1px color-mix(in srgb, var(--lsst-davinci-sanguine) 40%, transparent); }
+  50% { filter: saturate(1.5) brightness(0.85); box-shadow: 0 0 0 2px var(--lsst-davinci-sanguine); }
 }
 
 /* ink slightly bleeding into the paper */
-html[data-lss-theme='davinci'] :is(.panel-heading, .modal-title, .separator, h1, h2, h3, h4) { color: #2e1f12 !important; text-shadow: 0 0 1px rgba(46, 31, 18, 0.35); }
-html[data-lss-theme='davinci'] :is(h1, h2, .modal-title) { color: #7a2616 !important; }
+html[data-lss-theme='davinci'] :is(.panel-heading, .modal-title, .separator, h1, h2, h3, h4) { color: var(--lsst-dv-ink) !important; text-shadow: 0 0 1px var(--lsst-dv-ink-bleed); }
+html[data-lss-theme='davinci'] :is(h1, h2, .modal-title) { color: var(--lsst-dv-red) !important; }
 html[data-lss-theme='davinci'] .navbar-default .navbar-brand { font-family: 'IM Fell English', Georgia, serif; font-style: italic; letter-spacing: 0.03em; }
-html[data-lss-theme='davinci'] .navbar-default { border-bottom: 2px solid #2a1b0e !important; }
+html[data-lss-theme='davinci'] .navbar-default { border-bottom: 2px solid var(--lsst-dv-navline) !important; }
 
 /* parchment sheets with fibres, framed by a thin ink rule */
-html[data-lss-theme='davinci'] :is(.panel, .modal-content, #lightbox_box, #missions_outer, #buildings_outer, #chat_outer, #radio_outer) { background-image: var(--lsst-davinci-paper) !important; border-color: #8c7149 !important; }
+html[data-lss-theme='davinci'] :is(.panel, .modal-content, #lightbox_box, #missions_outer, #buildings_outer, #chat_outer, #radio_outer) { background-image: var(--lsst-davinci-paper) !important; border-color: var(--lsst-dv-frame) !important; }
 html[data-lss-theme='davinci'] .panel-body { background-color: transparent !important; }
-html[data-lss-theme='davinci'] :is(.panel > .panel-heading, .modal-header) { border-bottom: 3px double #6b5232 !important; }
-html[data-lss-theme='davinci'] .panel .panel > .panel-heading { border-bottom: 1px solid #a58a5e !important; }
-html[data-lss-theme='davinci'] .separator { color: #7a2616 !important; border-bottom: 1px solid #6b5232; box-shadow: 0 2px 0 -1px rgba(107, 82, 50, 0.45); }
-html[data-lss-theme='davinci'] hr { border-top: 1px solid #a58a5e; }
+html[data-lss-theme='davinci'] :is(.panel > .panel-heading, .modal-header) { border-bottom: 3px double var(--lsst-dv-rule) !important; }
+html[data-lss-theme='davinci'] .panel .panel > .panel-heading { border-bottom: 1px solid var(--lsst-dv-line) !important; }
+html[data-lss-theme='davinci'] .separator { color: var(--lsst-dv-red) !important; border-bottom: 1px solid var(--lsst-dv-rule); box-shadow: 0 2px 0 -1px color-mix(in srgb, var(--lsst-dv-rule) 45%, transparent); }
+html[data-lss-theme='davinci'] hr { border-top: 1px solid var(--lsst-dv-line); }
 
 /* buttons and labels: pigment washes outlined in ink instead of solid paint */
 html[data-lss-theme='davinci'] .btn { --lsst-btn-c: var(--lsst-primary); }
@@ -109,31 +179,31 @@ html[data-lss-theme='davinci'] :is(.btn-danger, .label-danger, .alert-danger) { 
 html[data-lss-theme='davinci'] :is(.btn-info, .label-info, .alert-info) { --lsst-btn-c: var(--lsst-info); }
 html[data-lss-theme='davinci'] .label-primary { --lsst-btn-c: var(--lsst-primary); }
 html[data-lss-theme='davinci'] :is(.btn:not(.btn-default):not(.btn-link), .label-primary, .label-success, .label-warning, .label-danger, .label-info, .alert) {
-  background-color: color-mix(in srgb, var(--lsst-btn-c) 24%, #f4e9cf) !important;
-  color: color-mix(in srgb, var(--lsst-btn-c) 70%, #1e1208) !important;
-  border: 1px solid color-mix(in srgb, var(--lsst-btn-c) 80%, #1e1208) !important;
+  background-color: color-mix(in srgb, var(--lsst-btn-c) 24%, var(--lsst-dv-wash-base)) !important;
+  color: color-mix(in srgb, var(--lsst-btn-c) 70%, var(--lsst-dv-wash-ink)) !important;
+  border: 1px solid color-mix(in srgb, var(--lsst-btn-c) 80%, var(--lsst-dv-wash-ink)) !important;
 }
 html[data-lss-theme='davinci'] .alert a { color: inherit !important; text-decoration: underline; }
-html[data-lss-theme='davinci'] .btn:not(.btn-default):not(.btn-link):hover { background-color: color-mix(in srgb, var(--lsst-btn-c) 40%, #f4e9cf) !important; filter: none; }
-html[data-lss-theme='davinci'] .btn-default { background-color: #f4e9cf !important; border-color: #8c7149 !important; }
-html[data-lss-theme='davinci'] .btn-default:hover { background-color: #e6d3aa !important; filter: none; }
-html[data-lss-theme='davinci'] .btn:active, html[data-lss-theme='davinci'] .btn.active { box-shadow: inset 0 2px 4px rgba(70, 45, 15, 0.3) !important; }
+html[data-lss-theme='davinci'] .btn:not(.btn-default):not(.btn-link):hover { background-color: color-mix(in srgb, var(--lsst-btn-c) 40%, var(--lsst-dv-wash-base)) !important; filter: none; }
+html[data-lss-theme='davinci'] .btn-default { background-color: var(--lsst-dv-wash-base) !important; border-color: var(--lsst-dv-frame) !important; }
+html[data-lss-theme='davinci'] .btn-default:hover { background-color: var(--lsst-dv-btn-hover) !important; filter: none; }
+html[data-lss-theme='davinci'] .btn:active, html[data-lss-theme='davinci'] .btn.active { box-shadow: var(--lsst-dv-btn-active) !important; }
 
 /* progress bars drawn with Leonardo's left handed hatching */
-html[data-lss-theme='davinci'] .progress { background-color: #e3d1a8 !important; border: 1px solid #8c7149; }
+html[data-lss-theme='davinci'] .progress { background-color: var(--lsst-dv-progress-bg) !important; border: 1px solid var(--lsst-dv-frame); }
 html[data-lss-theme='davinci'] .progress-bar { background-image: repeating-linear-gradient(135deg, rgba(30, 18, 8, 0.22) 0 1px, transparent 1px 5px) !important; color: #fbf3e0; text-shadow: 0 0 2px rgba(30, 18, 8, 0.8); }
 html[data-lss-theme='davinci'] .progress-bar-missing { background-image: none !important; text-shadow: none; }
 
 /* inputs: a ruled line to write on */
-html[data-lss-theme='davinci'] :is(input:not([type='checkbox']):not([type='radio']), select, textarea, .form-control) { border-color: #a58a5e !important; border-bottom-color: #4a3220 !important; }
-html[data-lss-theme='davinci'] :is(input[type='checkbox'], input[type='radio']) { accent-color: #9e3220; }
+html[data-lss-theme='davinci'] :is(input:not([type='checkbox']):not([type='radio']), select, textarea, .form-control) { border-color: var(--lsst-dv-line) !important; border-bottom-color: var(--lsst-dv-rule) !important; }
+html[data-lss-theme='davinci'] :is(input[type='checkbox'], input[type='radio']) { accent-color: var(--lsst-davinci-sanguine); }
 
 /* tables: ruled ledger lines */
-html[data-lss-theme='davinci'] .table > thead > tr > th { border-bottom: 2px solid #6b5232 !important; font-family: var(--lsst-heading-font); font-weight: 400; }
-html[data-lss-theme='davinci'] .table-striped > tbody > tr:nth-of-type(odd) { background-color: rgba(220, 200, 156, 0.45) !important; }
+html[data-lss-theme='davinci'] .table > thead > tr > th { border-bottom: 2px solid var(--lsst-dv-rule) !important; font-family: var(--lsst-heading-font); font-weight: 400; }
+html[data-lss-theme='davinci'] .table-striped > tbody > tr:nth-of-type(odd) { background-color: var(--lsst-dv-stripe) !important; }
 html[data-lss-theme='davinci'] :is(tr, .table-striped > tbody > tr:nth-of-type(even)) { background-color: transparent !important; }
 
-html[data-lss-theme='davinci'] .nav-tabs > li.active > a { color: #7a2616 !important; border-bottom-color: transparent !important; }
-html[data-lss-theme='davinci'] .mission_panel_red { border-left-color: #9e3220 !important; }
-html[data-lss-theme='davinci'] #lss_helper_missions > li { box-shadow: 0 0 0 1px rgba(90, 60, 25, 0.25); }
-html[data-lss-theme='davinci'] .leaflet-container { background-color: #e4d3ae !important; }
+html[data-lss-theme='davinci'] .nav-tabs > li.active > a { color: var(--lsst-dv-red) !important; border-bottom-color: transparent !important; }
+html[data-lss-theme='davinci'] .mission_panel_red { border-left-color: var(--lsst-davinci-sanguine) !important; }
+html[data-lss-theme='davinci'] #lss_helper_missions > li { box-shadow: var(--lsst-dv-row-shadow); }
+html[data-lss-theme='davinci'] .leaflet-container { background-color: var(--lsst-bg) !important; }

@@ -34,3 +34,34 @@ html[data-lss-theme='nord'] {
   --lsst-focus: 0 0 0 2px #88c0d0;
   --lsst-scrollbar: #5e81ac;
 }
+
+/* light variant: Nord "Snow Storm" */
+html[data-lss-theme='nord'][data-lss-variant='light'] {
+  --lsst-bg: #e5e9f0;
+  --lsst-surface: #f6f8fb;
+  --lsst-surface-2: #eceff4;
+  --lsst-header: #d8dee9;
+  --lsst-border: #cbd3df;
+  --lsst-text: #2e3440;
+  --lsst-text-muted: #5b6579;
+  --lsst-link: #4c6f99;
+  --lsst-accent: #eceff4;
+  --lsst-accent-text: #2e3440;
+  --lsst-input-bg: #ffffff;
+  --lsst-input-text: #2e3440;
+  --lsst-primary: #5e81ac;
+  --lsst-success: #5b8a4b;
+  --lsst-warning: #ad8434;
+  --lsst-danger: #b5545d;
+  --lsst-info: #4f8799;
+  --lsst-on-status: #ffffff;
+  --lsst-map-filter: saturate(0.85);
+  --lsst-bg-image: linear-gradient(160deg, #eceff4 0%, #e1e6ee 100%);
+  --lsst-accent-bg: rgba(236, 239, 244, 0.9);
+  --lsst-header-bg: linear-gradient(180deg, #e5e9f0, #d8dee9);
+  --lsst-shadow: 0 6px 20px rgba(46, 52, 64, 0.12);
+  --lsst-shadow-sm: 0 2px 6px rgba(46, 52, 64, 0.1);
+  --lsst-shadow-btn: 0 1px 2px rgba(46, 52, 64, 0.15);
+  --lsst-focus: 0 0 0 2px #5e81ac;
+  --lsst-scrollbar: #b4bfcf;
+}

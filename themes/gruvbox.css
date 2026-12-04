@@ -39,3 +39,36 @@ html[data-lss-theme='gruvbox'] {
   --lsst-scrollbar: #7c6f64;
   --lsst-selection: rgba(215, 153, 33, 0.35);
 }
+
+/* light variant: Gruvbox Light */
+html[data-lss-theme='gruvbox'][data-lss-variant='light'] {
+  --lsst-bg: #f2e5bc;
+  --lsst-surface: #fbf1c7;
+  --lsst-surface-2: #f2e5bc;
+  --lsst-header: #ebdbb2;
+  --lsst-border: #d5c4a1;
+  --lsst-text: #3c3836;
+  --lsst-text-muted: #7c6f64;
+  --lsst-link: #076678;
+  --lsst-accent: #ebdbb2;
+  --lsst-accent-text: #3c3836;
+  --lsst-input-bg: #f9f5d7;
+  --lsst-input-text: #3c3836;
+  --lsst-primary: #076678;
+  --lsst-success: #79740e;
+  --lsst-warning: #b57614;
+  --lsst-danger: #9d0006;
+  --lsst-info: #427b58;
+  --lsst-on-status: #fbf1c7;
+  --lsst-map-filter: sepia(0.2) saturate(0.9);
+  --lsst-bg-image: radial-gradient(ellipse at top left, #f9f5d7 0%, #f2e5bc 70%);
+  --lsst-accent-bg: linear-gradient(180deg, #ebdbb2, #e2cfa2);
+  --lsst-header-bg: linear-gradient(180deg, #ebdbb2, #e3d2a6);
+  --lsst-heading-line: 3px solid #b57614;
+  --lsst-shadow: 4px 4px 0 rgba(60, 56, 54, 0.25);
+  --lsst-shadow-sm: 2px 2px 0 rgba(60, 56, 54, 0.2);
+  --lsst-shadow-btn: 2px 2px 0 rgba(60, 56, 54, 0.25);
+  --lsst-focus: 0 0 0 2px #b57614;
+  --lsst-scrollbar: #bdae93;
+  --lsst-selection: rgba(215, 153, 33, 0.3);
+}

@@ -1,4 +1,4 @@
-/* LSS Helper theme: Soft Light - overrides the --lsst-* palette from lsshelper.css */
+/* LSS Helper theme: Soft Paper (light + dark) - overrides the --lsst-* palette from lsshelper.css */
 html[data-lss-theme='paper'] {
   --lsst-bg: #ece8e1;
   --lsst-surface: #f5f2ec;
@@ -20,7 +20,7 @@ html[data-lss-theme='paper'] {
   --lsst-on-status: #ffffff;
   --lsst-map-filter: saturate(0.85);
 
-  /* Soft Light: airy paper, serif headings, gentle light shadows */
+  /* Soft Paper: airy paper, serif headings, gentle light shadows */
   --lsst-bg-image: linear-gradient(180deg, #f1ede6 0%, #e6e0d5 100%);
   --lsst-accent-bg: linear-gradient(180deg, #52647a, #45566a);
   --lsst-header-bg: linear-gradient(180deg, #e8e2d7, #ddd6ca);
@@ -38,4 +38,37 @@ html[data-lss-theme='paper'] {
   --lsst-scrollbar: #c4baa9;
   --lsst-selection: rgba(63, 110, 150, 0.2);
   --lsst-fms-filter: saturate(0.85);
+}
+
+/* dark variant: warm dark paper, same soft shapes */
+html[data-lss-theme='paper'][data-lss-variant='dark'] {
+  --lsst-bg: #2a2724;
+  --lsst-surface: #33302c;
+  --lsst-surface-2: #3b3833;
+  --lsst-header: #45413b;
+  --lsst-border: #524d45;
+  --lsst-text: #e3ded4;
+  --lsst-text-muted: #a59f93;
+  --lsst-link: #8fb8d8;
+  --lsst-accent: #3a4654;
+  --lsst-accent-text: #f0ece4;
+  --lsst-input-bg: #3b3833;
+  --lsst-input-text: #ece7dd;
+  --lsst-primary: #6a95bb;
+  --lsst-success: #79a676;
+  --lsst-warning: #cfa451;
+  --lsst-danger: #c9766a;
+  --lsst-info: #6aa4b2;
+  --lsst-on-status: #1d1b18;
+  --lsst-map-filter: brightness(0.75) saturate(0.85);
+  --lsst-bg-image: linear-gradient(180deg, #2e2b27 0%, #25221f 100%);
+  --lsst-accent-bg: linear-gradient(180deg, #46566a, #3a4858);
+  --lsst-header-bg: linear-gradient(180deg, #48443d, #3f3b35);
+  --lsst-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
+  --lsst-shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.3);
+  --lsst-shadow-btn: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --lsst-glow-danger: 0 0 0 1px rgba(201, 118, 106, 0.45);
+  --lsst-focus: 0 0 0 3px rgba(106, 149, 187, 0.45);
+  --lsst-scrollbar: #5a544b;
+  --lsst-selection: rgba(106, 149, 187, 0.3);
 }

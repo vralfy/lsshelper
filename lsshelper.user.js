@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Leistellenspiel Helper
 // @namespace    http://tampermonkey.net/
-// @version      202612-04-02
+// @version      202612-04-03
 // @description  try to take over the world!
 // @author       You
 // @match        *://*.leitstellenspiel.de/*
@@ -37,6 +37,12 @@
   if (cached && cached.theme === theme && theme !== 'original') {
    upsertStyle(ids[1], cached.vars || '');
    root.setAttribute('data-lss-theme', theme);
+   // light/dark variant: chosen one, or the theme's own variant (script.theme.js validates it later)
+   const variant = JSON.parse(localStorage.getItem('lss_helper_theme_variant') || '"default"');
+   const resolved = variant && variant !== 'default' ? variant : cached.variant;
+   if (resolved) {
+    root.setAttribute('data-lss-variant', resolved);
+   }
   }
  } catch (e) {
   console.error('LSS Helper could not apply cached theme', e);
@@ -56,7 +62,7 @@
 const lssHelperMain = function () {
  'use strict';
  document.lss_helper = {
-  version: '202612-04-02',
+  version: '202612-04-03',
   storage: localStorage,
   vehicleTypes: {
    0: '🚒 LF20',

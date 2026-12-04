@@ -30,3 +30,33 @@ html[data-lss-theme='midnight'] {
   --lsst-heading-line: 2px solid #3d6fa8;
   --lsst-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
+
+/* light variant: "Daylight" - same shapes, cool light greys */
+html[data-lss-theme='midnight'][data-lss-variant='light'] {
+  --lsst-bg: #eef1f5;
+  --lsst-surface: #ffffff;
+  --lsst-surface-2: #f3f5f8;
+  --lsst-header: #e3e8ef;
+  --lsst-border: #cfd6e0;
+  --lsst-text: #1f2630;
+  --lsst-text-muted: #5c6675;
+  --lsst-link: #2a64a8;
+  --lsst-accent: #e3e8ef;
+  --lsst-accent-text: #1f2630;
+  --lsst-input-bg: #ffffff;
+  --lsst-input-text: #1f2630;
+  --lsst-primary: #3d6fa8;
+  --lsst-success: #3c8556;
+  --lsst-warning: #a07a1e;
+  --lsst-danger: #b04a40;
+  --lsst-info: #357d8e;
+  --lsst-on-status: #ffffff;
+  --lsst-map-filter: saturate(0.9);
+  --lsst-bg-image: radial-gradient(ellipse at top, #f8fafc 0%, #eef1f5 60%);
+  --lsst-accent-bg: linear-gradient(180deg, rgba(244, 246, 250, 0.92), rgba(226, 231, 239, 0.92));
+  --lsst-header-bg: linear-gradient(180deg, #eef2f7, #e3e8ef);
+  --lsst-shadow: 0 8px 24px rgba(30, 40, 60, 0.14);
+  --lsst-shadow-sm: 0 1px 3px rgba(30, 40, 60, 0.14);
+  --lsst-shadow-btn: 0 1px 2px rgba(30, 40, 60, 0.18);
+  --lsst-scrollbar: #c2cad6;
+}

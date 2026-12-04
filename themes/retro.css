@@ -1,4 +1,4 @@
-/* LSS Helper theme: Retro Pixel - 8 bit look (palette based on "Sweetie 16" by GrafxKid) */
+/* LSS Helper theme: Retro Pixel (dark + light) - 8 bit look (palette based on "Sweetie 16" by GrafxKid) */
 @import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Press+Start+2P&display=swap');
 
 html[data-lss-theme='retro'] {
@@ -57,6 +57,48 @@ html[data-lss-theme='retro'] {
   --lsst-fms-8: #73eff7;
   /* blink like an old 8 bit game: hard on/off, no fading */
   --lsst-fms-5-animation: lsst-fms-blink 0.6s steps(1) infinite;
+
+  /* colors of the extras below (per variant) */
+  --lsst-retro-edge: #0d0e16;
+  --lsst-retro-input-edge: #566c86;
+  --lsst-retro-highlight: #ffcd75;
+}
+
+/* light variant: same 16 colors, bright screen */
+html[data-lss-theme='retro'][data-lss-variant='light'] {
+  --lsst-bg: #94b0c2;
+  --lsst-surface: #f4f4f4;
+  --lsst-surface-2: #dfe6ec;
+  --lsst-header: #ffcd75;
+  --lsst-border: #1a1c2c;
+  --lsst-text: #1a1c2c;
+  --lsst-text-muted: #566c86;
+  --lsst-link: #3b5dc9;
+  --lsst-accent: #41a6f6;
+  --lsst-accent-text: #1a1c2c;
+  --lsst-input-bg: #f4f4f4;
+  --lsst-input-text: #29366f;
+  --lsst-primary: #41a6f6;
+  --lsst-success: #38b764;
+  --lsst-warning: #ffcd75;
+  --lsst-danger: #e8556d;
+  --lsst-info: #73eff7;
+  --lsst-on-status: #1a1c2c;
+  --lsst-map-filter: saturate(1.2) contrast(1.05);
+  --lsst-bg-image: repeating-conic-gradient(#94b0c2 0% 25%, #8aa7ba 0% 50%) 0 0 / 16px 16px;
+  --lsst-header-bg: #ffcd75;
+  --lsst-heading-line: 4px solid #ef7d57;
+  --lsst-shadow: 6px 6px 0 #1a1c2c;
+  --lsst-shadow-sm: 3px 3px 0 #1a1c2c;
+  --lsst-shadow-btn: inset -3px -3px 0 rgba(0, 0, 0, 0.25), inset 3px 3px 0 rgba(255, 255, 255, 0.45);
+  --lsst-glow-danger: 0 0 0 2px #e8556d;
+  --lsst-focus: 0 0 0 3px #ef7d57;
+  --lsst-selection: #ffcd75;
+  --lsst-fms-6: #94b0c2;
+  --lsst-fms-6-text: #333c57;
+  --lsst-retro-edge: #1a1c2c;
+  --lsst-retro-input-edge: #333c57;
+  --lsst-retro-highlight: #5d275d;
 }
 
 /* --- Retro Pixel extras --- */
@@ -66,8 +108,8 @@ html[data-lss-theme='retro'] :is(.panel-heading, .modal-title, .separator, h1, h
 html[data-lss-theme='retro'] :is(h1, h2) { font-size: 1.1em; }
 html[data-lss-theme='retro'] .panel-heading :is(.btn, input, select, .label) { font-size: 12px; }
 /* chunky 2px pixel borders */
-html[data-lss-theme='retro'] :is(.panel, .modal-content, #lightbox_box, .btn, .dropdown-menu, .well, .alert, .progress, .label, .building_list_fms, .lss_layout_card) { border: 2px solid #0d0e16 !important; }
-html[data-lss-theme='retro'] :is(input:not([type='checkbox']):not([type='radio']), select, textarea, .form-control) { border: 2px solid #566c86 !important; box-shadow: inset 2px 2px 0 #0d0e16 !important; }
+html[data-lss-theme='retro'] :is(.panel, .modal-content, #lightbox_box, .btn, .dropdown-menu, .well, .alert, .progress, .label, .building_list_fms, .lss_layout_card) { border: 2px solid var(--lsst-retro-edge) !important; }
+html[data-lss-theme='retro'] :is(input:not([type='checkbox']):not([type='radio']), select, textarea, .form-control) { border: 2px solid var(--lsst-retro-input-edge) !important; box-shadow: inset 2px 2px 0 var(--lsst-retro-edge) !important; }
 /* buttons press down like a physical key */
 html[data-lss-theme='retro'] .btn:active, html[data-lss-theme='retro'] .btn.active { transform: translate(2px, 2px); box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.35) !important; }
 /* progress bars in blocks */
@@ -77,5 +119,5 @@ html[data-lss-theme='retro'] .progress-bar { -webkit-mask: repeating-linear-grad
 html[data-lss-theme='retro'] .progress { padding: 2px; box-sizing: content-box; }
 html[data-lss-theme='retro'] .progress-bar { height: 100%; }
 /* separators look like dotted 8 bit lines */
-html[data-lss-theme='retro'] .separator { color: #ffcd75 !important; border-bottom: 4px dotted #566c86; }
+html[data-lss-theme='retro'] .separator { color: var(--lsst-retro-highlight) !important; border-bottom: 4px dotted var(--lsst-retro-input-edge); }
 html[data-lss-theme='retro'] .leaflet-tile { image-rendering: pixelated; }

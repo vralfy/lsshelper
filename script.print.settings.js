@@ -330,6 +330,8 @@ document.lss_helper.printSettings = () => {
  // script.theme.js is loaded asynchronously, options are only rendered once it is available
  if (s.themes) {
   s.printSettingsSelect('theme', null, wide, s.themes, group);
+  // light / dark (dropdown, more variants may follow), no effect on 'original'
+  s.printSettingsSelect('theme_variant', null, wide, s.themeVariants, group);
  }
 
  // script.layout.js is loaded asynchronously

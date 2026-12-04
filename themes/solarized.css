@@ -1,4 +1,4 @@
-/* LSS Helper theme: Solarized Dark - overrides the --lsst-* palette from lsshelper.css */
+/* LSS Helper theme: Solarized (dark + light) - overrides the --lsst-* palette from lsshelper.css */
 html[data-lss-theme='solarized'] {
   --lsst-bg: #002b36;
   --lsst-surface: #073642;
@@ -20,7 +20,7 @@ html[data-lss-theme='solarized'] {
   --lsst-on-status: #fdf6e3;
   --lsst-map-filter: brightness(0.75) sepia(0.15) saturate(0.85);
 
-  /* Solarized Dark: terminal look, monospace headings and numbers, sharp edges */
+  /* Solarized: terminal look, monospace headings and numbers, sharp edges */
   --lsst-heading-font: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
   --lsst-number-font: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
   --lsst-heading-weight: 500;
@@ -36,4 +36,32 @@ html[data-lss-theme='solarized'] {
   --lsst-glow-danger: 0 0 8px rgba(220, 50, 47, 0.45);
   --lsst-scrollbar: #268bd2;
   --lsst-selection: rgba(181, 137, 0, 0.35);
+}
+
+/* light variant: Solarized Light */
+html[data-lss-theme='solarized'][data-lss-variant='light'] {
+  --lsst-bg: #eee8d5;
+  --lsst-surface: #fdf6e3;
+  --lsst-surface-2: #f6efdb;
+  --lsst-header: #eee8d5;
+  --lsst-border: #d9d2bd;
+  --lsst-text: #4a5f66;
+  --lsst-text-muted: #7f9094;
+  --lsst-link: #1f74b0;
+  --lsst-accent: #eee8d5;
+  --lsst-accent-text: #073642;
+  --lsst-input-bg: #fdf6e3;
+  --lsst-input-text: #073642;
+  --lsst-primary: #268bd2;
+  --lsst-success: #6f8a12;
+  --lsst-warning: #a57c00;
+  --lsst-danger: #c0392f;
+  --lsst-info: #23877f;
+  --lsst-on-status: #fdf6e3;
+  --lsst-map-filter: sepia(0.15) saturate(0.9);
+  --lsst-shadow: 0 0 0 1px #d9d2bd, 0 4px 12px rgba(88, 110, 117, 0.15);
+  --lsst-shadow-sm: 0 0 0 1px #d9d2bd;
+  --lsst-glow-danger: 0 0 6px rgba(220, 50, 47, 0.35);
+  --lsst-scrollbar: #93a1a1;
+  --lsst-selection: rgba(181, 137, 0, 0.25);
 }

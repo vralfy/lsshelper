@@ -1,17 +1,26 @@
 // Alternative color schemes. Loaded (and re-evaluated) via lsshelper.update.js.
 // The generic theme rules live in lsshelper.css (active once <html data-lss-theme> is set),
 // themes/<value>.css only overrides the --lsst-* palette variables.
+// Every theme file contains all variants: html[data-lss-theme='x'] is the theme's own variant (variant below),
+// html[data-lss-theme='x'][data-lss-variant='<other>'] overrides the palette for the other variants.
 document.lss_helper.themes = [
  { value: 'original', label: 'Original' },
- { value: 'midnight', label: 'Midnight' },
- { value: 'nord', label: 'Nord' },
- { value: 'solarized', label: 'Solarized Dark' },
- { value: 'gruvbox', label: 'Gruvbox' },
- { value: 'paper', label: 'Soft Light' },
- { value: 'mono', label: 'Monochrom (matt)' },
- { value: 'retro', label: 'Retro Pixel' },
- { value: 'neon', label: 'Neon' },
- { value: 'davinci', label: 'Da Vinci (Pergament)' },
+ { value: 'midnight', label: 'Midnight', variant: 'dark' },
+ { value: 'nord', label: 'Nord', variant: 'dark' },
+ { value: 'solarized', label: 'Solarized', variant: 'dark' },
+ { value: 'gruvbox', label: 'Gruvbox', variant: 'dark' },
+ { value: 'paper', label: 'Soft Paper', variant: 'light' },
+ { value: 'mono', label: 'Monochrom (matt)', variant: 'dark' },
+ { value: 'retro', label: 'Retro Pixel', variant: 'dark' },
+ { value: 'neon', label: 'Neon', variant: 'dark' },
+ { value: 'davinci', label: 'Da Vinci (Pergament)', variant: 'light' },
+];
+
+// 'default' = the theme's own variant. New variants: add them here and as [data-lss-variant='...'] block in the theme files.
+document.lss_helper.themeVariants = [
+ { value: 'default', label: 'Standard des Themes' },
+ { value: 'dark', label: 'Dunkel' },
+ { value: 'light', label: 'Hell' },
 ];
 
 document.lss_helper.fetchThemeCss = (theme, repoUrl) => {
@@ -36,6 +45,16 @@ document.lss_helper.fetchThemeCss = (theme, repoUrl) => {
 document.lss_helper.getTheme = () => {
  const theme = document.lss_helper.getSetting('theme', '"original"');
  return document.lss_helper.themes.some((t) => t.value === theme) ? theme : 'original';
+};
+
+// resolved variant ('dark' | 'light' | ...) of a theme, null for 'original'
+document.lss_helper.getThemeVariant = (theme) => {
+ const def = document.lss_helper.themes.find((t) => t.value === theme);
+ if (!def?.variant) {
+  return null;
+ }
+ const variant = document.lss_helper.getSetting('theme_variant', '"default"');
+ return variant !== 'default' && document.lss_helper.themeVariants.some((v) => v.value === variant) ? variant : def.variant;
 };
 
 document.lss_helper.setStyleContent = (doc, id, content) => {
@@ -67,10 +86,18 @@ document.lss_helper.applyThemeToDocument = (doc, isFrame) => {
  }
  document.lss_helper.setStyleContent(doc, 'lss_helper_theme_vars', css.vars);
 
+ const root = doc.documentElement;
  if (css.theme === 'original') {
-  doc.documentElement.removeAttribute('data-lss-theme');
- } else if (doc.documentElement.getAttribute('data-lss-theme') !== css.theme) {
-  doc.documentElement.setAttribute('data-lss-theme', css.theme);
+  root.removeAttribute('data-lss-theme');
+  root.removeAttribute('data-lss-variant');
+  return;
+ }
+ if (root.getAttribute('data-lss-theme') !== css.theme) {
+  root.setAttribute('data-lss-theme', css.theme);
+ }
+ const variant = document.lss_helper.getThemeVariant(css.theme);
+ if (root.getAttribute('data-lss-variant') !== variant) {
+  root.setAttribute('data-lss-variant', variant);
  }
 };
 
@@ -94,7 +121,9 @@ document.lss_helper.cacheTheme = (theme, vars) => {
   return;
  }
  try {
-  const content = JSON.stringify({ theme, vars });
+  // variant: the theme's own variant, used by lsshelper.user.js when theme_variant is 'default'
+  const variant = document.lss_helper.themes.find((t) => t.value === theme)?.variant ?? null;
+  const content = JSON.stringify({ theme, variant, vars });
   if (localStorage.getItem(document.lss_helper.themeCacheKey) !== content) {
    localStorage.setItem(document.lss_helper.themeCacheKey, content);
   }
