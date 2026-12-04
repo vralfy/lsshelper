@@ -49,6 +49,7 @@ document.lss_helper.translationTable = {
   'ui_chat': 'Chat',
   'ui_radio': 'Funk',
   'ui_education': 'Ausbildungen',
+  'ui_vehicletools': 'Fahrzeugtools',
   'ui_layout': 'Flexibles Layout',
   'theme': 'Farbschema',
   'mission_stuck': 'Festgefahrene Einsätze',

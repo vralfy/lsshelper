@@ -109,6 +109,20 @@
 .lss_education_table .lss_education_error > td:nth-child(n + 2) { color: var(--lss-in-motion); font-style: italic; }
 .lss_education_table .lss_education_optional > td:nth-child(n + 2) { opacity: 0.6; }
 
+/* Vehicle tools box (script.vehicles.js), same look as the education box */
+.lss_tools_controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.lss_tools_controls select { flex: 1 1 200px; min-width: 0; }
+.lss_tools_controls .lss_tools_param { flex: 0 1 110px; min-width: 60px; }
+.lss_tools_controls label { margin: 0; font-weight: normal; white-space: nowrap; }
+.lss_tools_status { margin-bottom: 6px; }
+.lss_tools_status .progress { height: 8px; margin: 4px 0 0; }
+.lss_tools_table { margin-bottom: 0; }
+.lss_tools_table > :is(thead, tbody) > tr > :is(th, td) { padding: 2px 4px; }
+.lss_tools_table .lss_tools_ok > td:nth-child(n + 3) { color: var(--lss-available); }
+.lss_tools_table .lss_tools_problem > td:nth-child(n + 3) { color: var(--lss-unavailable); font-weight: bold; }
+.lss_tools_table .lss_tools_warn > td:nth-child(n + 3) { color: var(--lss-in-motion); }
+.lss_tools_table .lss_tools_error > td:nth-child(n + 3) { color: var(--lss-in-motion); font-style: italic; }
+
 .state_finishing { color: var(--lss-state-text); background: var(--lss-finishing) }
 .state_finishing:hover { color: var(--lss-state-text); background: var(--lss-finishing-hover) }
 .state_unattended { color: var(--lss-state-text); background: var(--lss-unattended) }
@@ -198,14 +212,14 @@
   body.lss_layout:not(.bigMap) [data-lss-layout-item] #missions { height: var(--lss-item-height); }
   body.lss_layout:not(.bigMap) [data-lss-layout-item] #missions-panel-body { flex: 1 1 auto; min-height: 0; }
   body.lss_layout:not(.bigMap) [data-lss-layout-item] .panel:has(> #building_panel_body, > #chat_panel_body, > #radio_panel_body),
-  body.lss_layout:not(.bigMap) :is(#lss_helper, #lss_helper_vehicles, #lss_helper_missionlist, #lss_helper_education)[data-lss-layout-box] > .panel {
+  body.lss_layout:not(.bigMap) :is(#lss_helper, #lss_helper_vehicles, #lss_helper_missionlist, #lss_helper_education, #lss_helper_vehicletools)[data-lss-layout-box] > .panel {
     height: var(--lss-item-height);
     display: flex;
     flex-direction: column;
     margin-bottom: 0;
   }
   body.lss_layout:not(.bigMap) [data-lss-layout-item] :is(#building_panel_body, #chat_panel_body, #radio_panel_body),
-  body.lss_layout:not(.bigMap) :is(#lss_helper, #lss_helper_vehicles, #lss_helper_missionlist, #lss_helper_education)[data-lss-layout-box] > .panel > .panel-body {
+  body.lss_layout:not(.bigMap) :is(#lss_helper, #lss_helper_vehicles, #lss_helper_missionlist, #lss_helper_education, #lss_helper_vehicletools)[data-lss-layout-box] > .panel > .panel-body {
     flex: 1 1 auto;
     min-height: 0;
     height: auto !important;
@@ -214,7 +228,7 @@
     padding-bottom: 15px !important;
   }
   /* narrow helper: long mission names must not widen the whole page (scroll inside the helper instead) */
-  body.lss_layout:not(.bigMap) :is(#lss_helper, #lss_helper_vehicles, #lss_helper_missionlist, #lss_helper_education)[data-lss-layout-item] > .panel > .panel-body { overflow-x: auto; }
+  body.lss_layout:not(.bigMap) :is(#lss_helper, #lss_helper_vehicles, #lss_helper_missionlist, #lss_helper_education, #lss_helper_vehicletools)[data-lss-layout-item] > .panel > .panel-body { overflow-x: auto; }
 }
 
 /* Settings cards: grouped settings (printSettingsGroup) and one card per layout box (script.layout.js) */

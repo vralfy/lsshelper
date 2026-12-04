@@ -27,6 +27,8 @@ document.lss_helper.layoutBoxes = [
  { key: 'missionlist', id: 'lss_helper_missionlist', label: 'Einsatzliste (Helper)', own: true },
  // education check (script.education.js), switched on/off with ui_education
  { key: 'education', id: 'lss_helper_education', label: 'Ausbildungen', own: true },
+ // vehicle tools (script.vehicles.js), switched on/off with ui_vehicletools
+ { key: 'vehicletools', id: 'lss_helper_vehicletools', label: 'Fahrzeugtools', own: true },
 ];
 
 document.lss_helper.initLayoutSettings = () => {
