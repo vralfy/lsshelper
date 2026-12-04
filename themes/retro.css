@@ -72,7 +72,10 @@ html[data-lss-theme='retro'] :is(input:not([type='checkbox']):not([type='radio']
 html[data-lss-theme='retro'] .btn:active, html[data-lss-theme='retro'] .btn.active { transform: translate(2px, 2px); box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.35) !important; }
 /* progress bars in blocks */
 html[data-lss-theme='retro'] .progress-bar { -webkit-mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 10px); mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 10px); }
-html[data-lss-theme='retro'] .progress { padding: 2px; height: auto; min-height: 20px; }
+/* keep the progress height of the game (the bars use height: 100%, with height: auto they collapse to 0 when
+   they have no text): the 2px border + padding are added outside (content-box) instead of eating the height */
+html[data-lss-theme='retro'] .progress { padding: 2px; box-sizing: content-box; }
+html[data-lss-theme='retro'] .progress-bar { height: 100%; }
 /* separators look like dotted 8 bit lines */
 html[data-lss-theme='retro'] .separator { color: #ffcd75 !important; border-bottom: 4px dotted #566c86; }
 html[data-lss-theme='retro'] .leaflet-tile { image-rendering: pixelated; }
