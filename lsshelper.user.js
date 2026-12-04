@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Leistellenspiel Helper
 // @namespace    http://tampermonkey.net/
-// @version      202612-01-01
+// @version      202612-04-01
 // @description  try to take over the world!
 // @author       You
 // @match        *://*.leitstellenspiel.de/*
@@ -56,7 +56,7 @@
 const lssHelperMain = function () {
  'use strict';
  document.lss_helper = {
-  version: '202612-01-01',
+  version: '202612-04-01',
   storage: localStorage,
   vehicleTypes: {
    0: '🚒 LF20',
@@ -205,17 +205,37 @@ const lssHelperMain = function () {
    }
   });
 
+  // Sync the game's mission filter buttons with the settings by clicking them. Clicking them every second
+  // caused a navigation loop (each click started a new page load, cancelling the previous one). So:
+  // only once the page is completely loaded (game handlers attached), at most every 5s per button and
+  // after 3 clicks without effect (button state unchanged) not any more on this page.
+  document.lss_helper.missionSelectClicks = document.lss_helper.missionSelectClicks || {};
   ['unattended', 'attended', 'finishing'].forEach((s) => {
    const btn = document.getElementById('mission_select_' + s);
-   if (!btn) {
+   if (!btn || document.readyState !== 'complete') {
     return;
    }
    const show = document.lss_helper.getSetting('show_mission_' + s, 'false') || document.lss_helper.getSetting('show_mission_' + s + '_alert', 'false');
-   if (show && Array.from(btn.classList).indexOf('btn-success') < 0) {
-    btn.click();
-   } else if (!show && Array.from(btn.classList).indexOf('btn-success') >= 0) {
-    btn.click();
+   const active = btn.classList.contains('btn-success');
+   const state = (document.lss_helper.missionSelectClicks[s] = document.lss_helper.missionSelectClicks[s] || { count: 0, at: 0 });
+   if (show === active) {
+    state.count = 0;
+    return;
    }
+   if (state.count >= 3) {
+    if (!state.warned) {
+     state.warned = true;
+     document.lss_helper.warn('LSS Helper: mission filter button', btn.id, 'does not react, not clicking it any more', btn);
+    }
+    return;
+   }
+   if (Date.now() - state.at < 5000) {
+    return;
+   }
+   state.count++;
+   state.at = Date.now();
+   lssHelperStep('click ' + btn.id);
+   btn.click();
   });
 
   document.lss_helper.printSettings();

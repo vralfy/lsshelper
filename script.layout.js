@@ -160,6 +160,43 @@ document.lss_helper.isLayoutReady = () => {
 // Two consecutive runs left within 60s: the layout is not started automatically any more (notice in the
 // layout settings with a button to start it anyway). Console: JSON.parse(localStorage.lss_helper_layout_runs)
 // ------------------------------------------------------------------
+// Live navigation log (no page leave needed): every navigation started by this page, with the code that
+// started it, plus programmatic clicks. A navigation that is replaced by the next one before the new page is
+// shown never leaves the page, so it only shows up here. Console: document.lss_helper.navigationLog
+if (!document.lss_helper.navigationLog) {
+ document.lss_helper.navigationLog = [];
+ const log = (entry) => {
+  document.lss_helper.navigationLog.push({ time: new Date().toLocaleTimeString(), ...entry });
+  if (document.lss_helper.navigationLog.length > 20) {
+   document.lss_helper.navigationLog.shift();
+  }
+ };
+ const stack = () =>
+  String(new Error().stack)
+   .split('\n')
+   .slice(2, 12)
+   .map((l) => l.trim())
+   .join(' | ');
+ if (window.navigation?.addEventListener) {
+  window.navigation.addEventListener('navigate', (e) => {
+   log({ kind: 'navigate', type: e.navigationType, url: e.destination?.url, user: e.userInitiated, step: sessionStorage.getItem('lss_helper_step'), stack: stack() });
+  });
+ } else {
+  log({ kind: 'info', text: 'navigation api not available (Chrome / Edge only)' });
+ }
+ // programmatic clicks (el.click() / dispatchEvent) on links and buttons
+ document.addEventListener(
+  'click',
+  (e) => {
+   const el = e.target?.closest?.('a, button, input[type=submit]');
+   if (!e.isTrusted && el) {
+    log({ kind: 'script click', el: el.tagName.toLowerCase() + (el.id ? '#' + el.id : ''), href: el.getAttribute('href'), stack: stack() });
+   }
+  },
+  true,
+ );
+}
+
 document.lss_helper.layoutRunsKey = 'lss_helper_layout_runs';
 document.lss_helper.readLayoutRuns = () => {
  try {
@@ -277,7 +314,38 @@ document.lss_helper.recordLayoutStart = (layout) => {
  }
  const agoList = (list) => list.map(ago);
 
+ // Navigation API (Chrome / Edge): fires synchronously for every navigation of this page, also for
+ // location.href = ... / location.reload() from scripts. The stack trace shows which code started it.
+ let navigation = null;
+ let lastRemoteEval = null;
+ const navApi = window.navigation;
+ if (navApi?.addEventListener) {
+  navApi.addEventListener('navigate', (e) => {
+   navigation = {
+    at: Date.now(),
+    type: e.navigationType,
+    url: e.destination?.url,
+    user: e.userInitiated,
+    // last remote script evaluated by lsshelper.user.js (fetchRemoteFile) before the navigation
+    lastEval: sessionStorage.getItem('lss_helper_step'),
+    stack: String(new Error().stack)
+     .split('\n')
+     .slice(1, 12)
+     .map((l) => l.trim())
+     .join(' | '),
+   };
+  });
+ }
+ // remote scripts are re-evaluated every update_scenes ms (lsshelper.update.js): remember when that happened
+ const stepWatcher = setInterval(() => {
+  const step = sessionStorage.getItem('lss_helper_step') ?? '';
+  if (step.startsWith('eval ')) {
+   lastRemoteEval = { at: Date.now(), step };
+  }
+ }, 200);
+
  window.addEventListener('pagehide', () => {
+  clearInterval(stepWatcher);
   formSubmit = document.lss_helper.layoutFormSubmit;
   update({
    leftAfter: Math.round((Date.now() - run.at) / 1000),
@@ -293,6 +361,10 @@ document.lss_helper.recordLayoutStart = (layout) => {
    fayeLast: agoList(fayeMessages.slice(-3)),
    fayeTransport: agoList(fayeTransport),
    faye: fayeStatus,
+   // hidden mission iframe of autoPrisonerMission (script.autoPrisoner.js)
+   hiddenFrame: ago(document.lss_helper.lastHiddenFrame),
+   navigation: navApi ? ago(navigation) : 'navigation api not available',
+   lastRemoteEval: ago(lastRemoteEval),
   });
  });
  setTimeout(() => update({ stable: true }), s.layoutStableAfter * 1000);
