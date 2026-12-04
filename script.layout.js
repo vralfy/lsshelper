@@ -226,7 +226,59 @@ document.lss_helper.recordLayoutStart = (layout) => {
  let beforeUnloadAt = null;
  window.addEventListener('beforeunload', () => (beforeUnloadAt = Date.now()));
 
+ // navigation from code leaves no click / submit event, collect what could have triggered it:
+ // form.submit() (no submit event), JS errors, faye messages (the server pushes JS that the game executes)
+ // and faye connection changes
+ const keep = (list, entry, max) => {
+  list.push(entry);
+  if (list.length > max) {
+   list.shift();
+  }
+ };
+ const errors = [];
+ const fayeMessages = [];
+ const fayeSuspicious = [];
+ const fayeTransport = [];
+ let formSubmit = null;
+ let fayeStatus = 'hooked';
+ window.addEventListener('error', (e) => keep(errors, { at: Date.now(), msg: String(e.message).slice(0, 200), src: (e.filename || '').slice(-80) + ':' + e.lineno }, 5));
+ window.addEventListener('unhandledrejection', (e) => keep(errors, { at: Date.now(), msg: 'unhandled: ' + String(e.reason?.message ?? e.reason).slice(0, 200) }, 5));
+ if (!HTMLFormElement.prototype.lssHelperSubmit) {
+  HTMLFormElement.prototype.lssHelperSubmit = HTMLFormElement.prototype.submit;
+  HTMLFormElement.prototype.submit = function (...args) {
+   document.lss_helper.layoutFormSubmit = { at: Date.now(), action: this.getAttribute('action'), stack: String(new Error().stack).split('\n').slice(2, 6).join(' | ') };
+   return HTMLFormElement.prototype.lssHelperSubmit.apply(this, args);
+  };
+ }
+ try {
+  if (typeof faye !== 'undefined' && typeof faye.addExtension === 'function') {
+   faye.addExtension({
+    incoming: (message, callback) => {
+     try {
+      const data = typeof message.data === 'string' ? message.data : JSON.stringify(message.data ?? '');
+      const entry = { at: Date.now(), channel: message.channel, data: (data ?? '').slice(0, 300) };
+      keep(fayeMessages, entry, 8);
+      if (/location|reload|href/i.test(data ?? '')) {
+       keep(fayeSuspicious, { ...entry, data: data.slice(0, 1000) }, 5);
+      }
+     } catch (_e) {
+      // never break the game's message handling
+     }
+     callback(message);
+    },
+   });
+   faye.on?.('transport:down', () => keep(fayeTransport, { at: Date.now(), state: 'down' }, 5));
+   faye.on?.('transport:up', () => keep(fayeTransport, { at: Date.now(), state: 'up' }, 5));
+  } else {
+   fayeStatus = 'not found';
+  }
+ } catch (e) {
+  fayeStatus = 'hook failed: ' + e.message;
+ }
+ const agoList = (list) => list.map(ago);
+
  window.addEventListener('pagehide', () => {
+  formSubmit = document.lss_helper.layoutFormSubmit;
   update({
    leftAfter: Math.round((Date.now() - run.at) / 1000),
    step: sessionStorage.getItem('lss_helper_step'),
@@ -235,6 +287,12 @@ document.lss_helper.recordLayoutStart = (layout) => {
    visibility: document.visibilityState,
    lastClick: ago(lastClick),
    lastSubmit: ago(lastSubmit),
+   formSubmit: ago(formSubmit),
+   errors: agoList(errors),
+   fayeSuspicious: agoList(fayeSuspicious),
+   fayeLast: agoList(fayeMessages.slice(-3)),
+   fayeTransport: agoList(fayeTransport),
+   faye: fayeStatus,
   });
  });
  setTimeout(() => update({ stable: true }), s.layoutStableAfter * 1000);
