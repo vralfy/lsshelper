@@ -60,6 +60,7 @@ document.lss_helper.translationTable = {
   'autoAcceptMaxUnits': 'Max. Fahrzeuge',
   'maxRTW': 'Max. RTW pro Einsatz',
   'updateInterval': 'Update-Intervall (ms)',
+  'updateThrottle': 'Update bei Änderung, min. Abstand (ms, 0 = aus)',
   'update_scenes': 'Skript-Update (ms, 0 = aus)',
   'loglevel': 'Loglevel',
   'scrollVehicles': 'Alle Fahrzeuge vorladen',

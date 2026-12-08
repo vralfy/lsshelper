@@ -51,16 +51,21 @@ document.lss_helper.functions.create = (f) => {
 
 // Event driven update: the game calls the functions above whenever a mission or vehicle changes (after it has
 // updated its own lists, which the helper reads). Instead of waiting for the next tick of the update loop
-// (updateInterval) the update runs right away: bursts (e.g. the bulk load of all missions) are merged into one
-// update, and at most one triggered update runs per second. The update loop stays as a fallback, so
-// updateInterval can be set much higher.
+// (updateInterval) the update runs soon: all events until then are merged into one update, and triggered
+// updates run at most every updateThrottle ms (setting, default 3000, 0 = off). Vehicle status changes arrive
+// almost every second in big accounts, a gap of 1s meant a full update every second (measured: ~35% CPU).
+// The update loop stays as a fallback, so updateInterval can be set much higher.
 document.lss_helper.requestUpdate = (reason) => {
  const s = document.lss_helper;
  // before the page is completely loaded the update loop has not started yet on purpose (see lsshelper.user.js)
  if (s.updateRequestTimer || document.readyState !== 'complete' || typeof s.update !== 'function') {
   return;
  }
- const wait = Math.max(200, (s.lastRequestedUpdate ?? 0) + 1000 - Date.now());
+ const gap = parseInt(s.getSetting('updateThrottle', '3000'));
+ if (!(gap > 0)) {
+  return;
+ }
+ const wait = Math.max(200, (s.lastRequestedUpdate ?? 0) + gap - Date.now());
  s.debug('LSS Helper update requested by', reason, 'in', wait, 'ms');
  s.updateRequestTimer = setTimeout(() => {
   s.updateRequestTimer = null;

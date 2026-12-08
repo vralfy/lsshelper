@@ -302,6 +302,8 @@ document.lss_helper.printSettings = () => {
 
  group = s.printSettingsGroup('General', 'general_update', 'Aktualisierung');
  s.printSettingsNumberInput('updateInterval', null, field, group);
+ s.getSetting('updateThrottle', '3000');
+ s.printSettingsNumberInput('updateThrottle', null, field, group);
  s.printSettingsNumberInput('update_scenes', null, field, group);
  s.printSettingsSelect(
   'channel',
