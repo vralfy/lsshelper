@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Leistellenspiel Helper - Distribution AddOn
 // @namespace    http://tampermonkey.net/
-// @version      202612-03-01
+// @version      202612-08-01
 // @description  try to take over the world!
 // @author       You
 // @match        *://*.leitstellenspiel.de/
@@ -20,7 +20,7 @@
  ).appendTo('head');
 
  document.lss_helper_distribution = {
-  version: '202612-03-01',
+  version: '202612-08-01',
   graph: {
    width: 1000,
    height: 800,
@@ -30,8 +30,11 @@
  };
 
  document.lss_helper_distribution.init = () => {
-  if (!document.lss_helper || typeof p5 === 'undefined') {
-   console.warn('Leistellenspiel Helper or p5js not found');
+  // The helper loads its scripts asynchronously from github (settings functions, vehicle types) and p5 comes
+  // from a CDN: wait for all of them. Starting earlier failed in update() and the settings never showed up.
+  const s = document.lss_helper;
+  if (!s || typeof p5 === 'undefined' || typeof s.printSettingsDivider !== 'function' || !s.vehicleTypes || !Array.isArray(s.vehicles) || !document.getElementById('chat_outer')) {
+   console.warn('Leistellenspiel Helper - Distribution: waiting for the helper and p5js');
    setTimeout(() => document.lss_helper_distribution.init(), 1000);
    return;
   }
@@ -102,6 +105,24 @@
    }, timeout);
    return;
   }
+  try {
+   document.lss_helper_distribution.render();
+  } catch (e) {
+   // never stop the update loop: a failed run (e.g. helper script reloaded right now) is repeated next time
+   console.error('Leistellenspiel Helper - Distribution: update failed', e);
+  }
+
+  if (!timeout && document.lss_helper.getSetting('updateInterval', '1000') > 0) {
+   setTimeout(
+    () => {
+     document.lss_helper_distribution.update();
+    },
+    document.lss_helper.getSetting('updateInterval', '1000'),
+   );
+  }
+ };
+
+ document.lss_helper_distribution.render = () => {
   if (!document.lss_helper_distribution.p5 && document.lss_helper.getSetting('distribution')) {
    document.lss_helper_distribution.p5 = new p5((sketch) => {
     sketch.setup = document.lss_helper_distribution.p5Setup;
@@ -173,17 +194,11 @@
   Object.keys(document.lss_helper.vehicleTypes).forEach((gkey) => {
    const id = 'lss_helper_settings_distribution_vehicle_' + gkey;
    const amount = document.lss_helper.vehicles.filter((v) => v.type === gkey).length;
-   document.getElementById(id).style = 'display:' + (amount || allTypes ? 'block' : 'none');
+   const btn = document.getElementById(id);
+   if (btn) {
+    btn.style = 'display:' + (amount || allTypes ? 'block' : 'none');
+   }
   });
-
-  if (!timeout && document.lss_helper.getSetting('updateInterval', '1000') > 0) {
-   setTimeout(
-    () => {
-     document.lss_helper_distribution.update();
-    },
-    document.lss_helper.getSetting('updateInterval', '1000'),
-   );
-  }
  };
 
  document.lss_helper_distribution.coord = (lng, lat) => {
