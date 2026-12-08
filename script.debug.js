@@ -101,7 +101,18 @@ document.lss_helper.perf.report = () => {
     },
    ]),
  );
- console.log('LSS Helper perf: ' + Math.round(seconds) + 's measured, tab ' + (document.hidden ? 'hidden (timers may be throttled)' : 'visible') + ', updateInterval ' + document.lss_helper.getSetting('updateInterval', '1000') + ', channel ' + document.lss_helper.getSetting('channel', '"master"') + ', event updates ' + (typeof document.lss_helper.requestUpdate === 'function' ? 'active' : 'not loaded'));
+ console.log(
+  'LSS Helper perf: ' +
+   Math.round(seconds) +
+   's measured, tab ' +
+   (document.hidden ? 'hidden (timers may be throttled)' : 'visible') +
+   ', updateInterval ' +
+   document.lss_helper.getSetting('updateInterval', '1000') +
+   ', channel ' +
+   document.lss_helper.getSetting('channel', '"master"') +
+   ', event updates ' +
+   (typeof document.lss_helper.requestUpdate === 'function' ? 'active' : 'not loaded'),
+ );
  console.table(rows);
  if (Object.keys(perf.reasons).length) {
   console.log('requestUpdate by reason:');
