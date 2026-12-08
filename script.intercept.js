@@ -2,36 +2,72 @@ document.lss_helper.functions = document.lss_helper.functions || {
  original: {},
  addition: {},
  replacement: {},
- create: (f) => {
-  document.lss_helper.log('intersecting', f);
-  document.lss_helper.functions.original[f] = eval(f);
-  document.lss_helper.functions.addition[f] =
-   document.lss_helper.functions.addition[f] ||
-   function (...args) {
-    document.lss_helper.error(f, 'called with', ...args);
-   };
-  document.lss_helper.functions.replacement[f] = (...args) => {
-   document.lss_helper.functions.original[f](...args);
+};
+
+// Wraps a global function of the game: the original runs first (its result is returned), then the helper's
+// addition. An error in the addition must never break the game, so it is only logged.
+// (assigned on every evaluation: this file is re-evaluated on updates, the object above is kept)
+document.lss_helper.functions.create = (f) => {
+ let original;
+ try {
+  original = eval(f);
+ } catch (_e) {
+  original = undefined;
+ }
+ if (typeof original !== 'function') {
+  document.lss_helper.debug('intercept: game function not found', f);
+  return;
+ }
+ document.lss_helper.log('intersecting', f);
+ document.lss_helper.functions.original[f] = original;
+ document.lss_helper.functions.addition[f] = document.lss_helper.functions.addition[f] || function () {};
+ document.lss_helper.functions.replacement[f] = function (...args) {
+  const result = document.lss_helper.functions.original[f].apply(this, args);
+  try {
    document.lss_helper.functions.addition[f](...args);
-  };
-  eval(f + '=document.lss_helper.functions.replacement.' + f + ';');
- },
+  } catch (e) {
+   document.lss_helper.error('intercept', f, e);
+  }
+  return result;
+ };
+ eval(f + '=document.lss_helper.functions.replacement.' + f + ';');
 };
 
 [
  'buildingMarkerAddSingle',
  'vehicleMarkerAdd',
  'missionMarkerAddSingle',
+ 'missionDelete',
+ 'radioMessage',
  // 'missionMarkerBulkAdd',
  // 'patientMarkerAdd',
  // 'prisonerMarkerAdd',
- // 'radioMessage',
  // 'vehicleDrive',
 ]
  .filter((f) => !document.lss_helper.functions.original[f])
  .forEach((f) => {
   document.lss_helper.functions.create(f);
  });
+
+// Event driven update: the game calls the functions above whenever a mission or vehicle changes (after it has
+// updated its own lists, which the helper reads). Instead of waiting for the next tick of the update loop
+// (updateInterval) the update runs right away: bursts (e.g. the bulk load of all missions) are merged into one
+// update, and at most one triggered update runs per second. The update loop stays as a fallback, so
+// updateInterval can be set much higher.
+document.lss_helper.requestUpdate = (reason) => {
+ const s = document.lss_helper;
+ // before the page is completely loaded the update loop has not started yet on purpose (see lsshelper.user.js)
+ if (s.updateRequestTimer || document.readyState !== 'complete' || typeof s.update !== 'function') {
+  return;
+ }
+ const wait = Math.max(200, (s.lastRequestedUpdate ?? 0) + 1000 - Date.now());
+ s.debug('LSS Helper update requested by', reason, 'in', wait, 'ms');
+ s.updateRequestTimer = setTimeout(() => {
+  s.updateRequestTimer = null;
+  s.lastRequestedUpdate = Date.now();
+  s.update(-1);
+ }, wait);
+};
 
 document.lss_helper.marker = document.lss_helper.marker || {
  buildings: {},
@@ -44,9 +80,18 @@ document.lss_helper.functions.addition.buildingMarkerAddSingle = (a1) => {
 };
 document.lss_helper.functions.addition.vehicleMarkerAdd = (a1) => {
  document.lss_helper.marker.vehicles[a1.id] = a1;
+ document.lss_helper.requestUpdate('vehicleMarkerAdd');
 };
 document.lss_helper.functions.addition.missionMarkerAddSingle = (a1) => {
  document.lss_helper.marker.missions[a1.id] = a1;
+ document.lss_helper.requestUpdate('missionMarkerAddSingle');
+};
+document.lss_helper.functions.addition.missionDelete = () => {
+ document.lss_helper.requestUpdate('missionDelete');
+};
+// vehicle status changes (FMS) arrive as radio messages
+document.lss_helper.functions.addition.radioMessage = () => {
+ document.lss_helper.requestUpdate('radioMessage');
 };
 
 // The marker caches above are filled for every mission / vehicle the map ever showed and were never emptied
