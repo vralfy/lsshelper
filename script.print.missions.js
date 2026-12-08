@@ -151,7 +151,7 @@ document.lss_helper.printMissions = () => {
     }
    }
 
-   const txt = m.links[0];
+   const txt = m.links[0].cloneNode(true);
    txt.innerHTML = m.data.caption + (settings.show_mission_type ? ' (' + (m.missionType || m.missionId) + ')' : '');
    txt.style = 'margin-left: 4px';
    rightContainer.appendChild(txt);

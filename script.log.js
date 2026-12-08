@@ -138,8 +138,12 @@ Object.keys(document.lss_helper_versions).forEach((key) => {
  }
 });
 
-setInterval(() => {
- if (!faye || faye._state !== faye.CONNECTED) {
-  document.lss_helper.info('Faye is not connected.');
- }
-}, 10000);
+// this file is re-evaluated on every update (fetchRemotes): start the check only once, otherwise one more
+// interval was added every update (hundreds after a few hours)
+document.lss_helper.fayeCheckInterval =
+ document.lss_helper.fayeCheckInterval ||
+ setInterval(() => {
+  if (typeof faye === 'undefined' || !faye || faye._state !== faye.CONNECTED) {
+   document.lss_helper.info('Faye is not connected.');
+  }
+ }, 10000);

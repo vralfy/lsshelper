@@ -116,7 +116,7 @@ document.lss_helper.printVehicleList = () => {
   const type = document.createElement('span');
   type.className = 'lss_vehicle_type';
   type.textContent = document.lss_helper.vehicleTypes[v.type] || v.type;
-  li.append(type, ' ', v.link);
+  li.append(type, ' ', v.link.cloneNode(true));
   if (v.building?.name) {
    const station = document.createElement('small');
    station.className = 'lss_vehicle_station';

@@ -14,6 +14,10 @@ document.lss_helper.marker = document.lss_helper.marker || {
 };
 
 document.lss_helper.getBuildingsList = () => {
+ // marker lookup by id (a filter per building over all markers was quadratic, this runs every update)
+ const markersByBuildingId = new Map();
+ (typeof building_markers !== 'undefined' ? building_markers : []).forEach((marker) => markersByBuildingId.set(marker.building_id, marker));
+
  const loading = Array.from(document.getElementById('building_panel_body').getElementsByTagName('li')).filter((e) => e.innerHTML === 'Lade...');
  if (loading.length > 0 && !document.lss_helper.getSetting('scrollVehicles', 'true')) {
   document.lss_helper.log(loading.length, 'buildings are still loading');
@@ -23,12 +27,13 @@ document.lss_helper.getBuildingsList = () => {
  return Array.from(document.getElementById('building_list').getElementsByClassName('building_list_li')).map((building) => {
   const markerImage = Array.from(building.getElementsByClassName('building_marker_image'))[0];
   const position = Array.from(building.getElementsByClassName('map_position_mover'))[0];
-  const links = Array.from(building.getElementsByTagName('a')).map((l) => l.cloneNode(true));
+  // the game's own link elements (read only): copies are made where they are rendered
+  const links = Array.from(building.getElementsByTagName('a'));
   // numeric building id: from the first link id ("..._<id>"), otherwise from the li id or a /buildings/<id> link
   const id = [links[0]?.id?.replace(/.*_/, ''), building.id?.match(/(\d+)$/)?.[1], ...links.map((l) => (l.getAttribute('href') ?? '').match(/\/buildings\/(\d+)/)?.[1])].find((v) => /^\d+$/.test(v ?? '')) ?? '';
   const leitstelleId = building.attributes.leitstelle_building_id.value.trim();
   const marker = {
-   ...building_markers.filter((b) => b.building_id === parseInt(id)).pop(),
+   ...markersByBuildingId.get(parseInt(id)),
    ...document.lss_helper.markerTrim,
    ...document.lss_helper.marker.buildings[id],
   };
@@ -78,7 +83,8 @@ document.lss_helper.getVehiclesList = () => {
       available: availableStates.indexOf(state) >= 0,
       call: document.lss_helper.statesCall.indexOf(state) >= 0,
       transit: document.lss_helper.statesTransit.indexOf(state) >= 0,
-      link: link.cloneNode(true),
+      // the game's link element: script.print.vehicles.js renders a copy
+      link,
       origin: vehicle,
       building: b,
       lat: b.lat,
@@ -121,7 +127,7 @@ document.lss_helper.getVehiclesList = () => {
   });
 
  document.lss_helper.vehiclesByType = vehicles.reduce((acc, cur) => {
-  acc[cur.type] = [...(acc[cur.type] || []), cur];
+  (acc[cur.type] = acc[cur.type] || []).push(cur);
   return acc;
  }, {});
 
@@ -135,7 +141,8 @@ document.lss_helper.getMissionsList = () => {
   .map((m) => {
    const id = m.attributes['id'].value.trim();
    const missionId = m.attributes['mission_id'].value.trim();
-   const links = Array.from(m.getElementsByTagName('a')).map((l) => l.cloneNode(true));
+   // the game's link elements: script.print.missions.js renders a copy
+   const links = Array.from(m.getElementsByTagName('a'));
    const position = Array.from(m.getElementsByClassName('map_position_mover'))[0];
 
    const stuck = (document.lss_helper.mission_stuck ?? []).includes(parseInt(missionId));
@@ -162,10 +169,14 @@ document.lss_helper.getMissionsList = () => {
    };
   });
 
+ const markersByMissionId = new Map();
+ (typeof mission_markers !== 'undefined' ? mission_markers : []).forEach((marker) => markersByMissionId.set(marker.mission_id, marker));
+ document.lss_helper.pruneMarkers?.();
+
  let missions = document.lss_helper.missionsSimple
   .map((m) => {
    const marker = {
-    ...mission_markers.filter((mk) => mk.mission_id === parseInt(m.missionId)).pop(),
+    ...markersByMissionId.get(parseInt(m.missionId)),
     ...document.lss_helper.markerTrim,
     ...document.lss_helper.marker.missions[parseInt(m.missionId)],
    };
