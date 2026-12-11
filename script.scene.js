@@ -126,7 +126,8 @@ document.lss_helper.getVehiclesByScene = (mission, scene, noFillOrKill, _debug) 
     if (selected.length < scene[vt]) {
       mission.missing[vt] = scene[vt];
     }
-    return selected.length === scene[vt] ? selected : null;
+    // noFillOrKill: send what is available, e.g. 3 of 10 requested vehicles
+    return selected.length === scene[vt] || (noFillOrKill && selected.length) ? selected : null;
   });
 
   //if (nonReplaceable.length) {

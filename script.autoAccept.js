@@ -352,17 +352,19 @@ document.lss_helper.enrichResendMission = (m, resendGroups, resendGroupsScene) =
   });
  });
 
+ // groups listed here send whatever is available (e.g. 3 of 10 RTH), regardless of autoResendAll
  const deactivateFOK = ['slf', 'rescueRTH'];
- const fok = document.lss_helper.getSetting('autoResendAll', 'true');
+ // autoResendAll = only resend if all vehicles are available (fill or kill)
+ const noFillOrKill = !document.lss_helper.getSetting('autoResendAll', 'true');
  const resendGroupsVehicles = Object.keys(resendGroupsScene)
-  .map((k) => ({ key: k, fok: deactivateFOK.includes(k) ? false : fok }))
+  .map((k) => ({ key: k, noFillOrKill: deactivateFOK.includes(k) ? true : noFillOrKill }))
   .map((i) => {
    if (!resendGroupsScene[i.key]) {
     return null;
    }
    return {
     key: i.key,
-    vehicles: document.lss_helper.getVehiclesByScene(JSON.parse(JSON.stringify(m)), JSON.parse(JSON.stringify(document.lss_helper.addAAOtoScene(resendGroupsScene[i.key]))), i.fok),
+    vehicles: document.lss_helper.getVehiclesByScene(JSON.parse(JSON.stringify(m)), JSON.parse(JSON.stringify(document.lss_helper.addAAOtoScene(resendGroupsScene[i.key]))), i.noFillOrKill),
    };
   })
   .filter((i) => !!i && i.vehicles?.length);
