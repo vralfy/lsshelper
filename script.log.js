@@ -11,7 +11,7 @@ document.lss_helper_versions = {
  },
  lss_helper_easteregg: {
   name: 'LSS-Helper Easter Egg',
-  version: '202612-03-01',
+  version: '202612-11-01',
   file: 'lsshelper.easteregg.user.js',
  },
  lss_helper_directsend: {

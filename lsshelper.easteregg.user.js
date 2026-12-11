@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Leitstellenspiel - EasterEgg
 // @namespace    http://tampermonkey.net/
-// @version      202612-03-01
+// @version      202612-11-01
 // @description  This script tries to find easter eggs and collect them
 // @author       You
 // @match        *://*.leitstellenspiel.de/
@@ -12,7 +12,7 @@
 (function () {
  'use strict';
  document.lss_helper_easteregg = {
-  version: '202612-03-01',
+  version: '202612-11-01',
   initialized: false,
  };
 
@@ -108,7 +108,7 @@
 
   document.lss_helper_easteregg.searchedMissions = document.lss_helper_easteregg.searchedMissions || [];
   const missions = document.lss_helper.missions.filter((m) => m.data.id && !document.lss_helper_easteregg.searchedMissions.includes(m.data.id));
-
+  const enabled = document.lss_helper.getSetting('easteregg_enable') || force;
   const msg = document.lss_helper.info('Looking for EasterEggs', '0/' + missions.length);
   missions.forEach((m, idx) => {
    setTimeout(() => {
@@ -117,12 +117,12 @@
      msg.id = 'lss_helper_easteregg_' + idx;
      msg.innerHTML = 'Looking for EasterEggs: ' + (idx + 1) + '/' + missions.length;
     }
-    if (!document.lss_helper.getSetting('easteregg_enable')) {
+    if (!enabled) {
      return;
     }
     const header = { method: 'GET', cache: 'no-cache' };
-    //                                                        https://leitstellenspiel.de/missions/4452268630?sd=a&sk=cr&ift=&ifs=at_fi&ifp=
-    //const url = (document.lss_helper.url ?? 'https://www.leitstellenspiel.de') + '/missions/' + m.data.id + '?ifs=at_fi&sd=a&sk=cr';
+    // https://leitstellenspiel.de/missions/4452268630?sd=a&sk=cr&ift=&ifs=at_fi&ifp=
+    // const url = (document.lss_helper.url ?? 'https://www.leitstellenspiel.de') + '/missions/' + m.data.id + '?ifs=at_fi&sd=a&sk=cr';
     const url = (document.lss_helper.url ?? 'https://www.leitstellenspiel.de') + '/missions/' + m.data.id + '?sd=a&sk=cr&ift=&ifs=at_fi&ifp=';
     fetch(url, header)
      .then((r) => r.text())
